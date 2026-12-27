@@ -656,21 +656,24 @@ function drawBackground() {
   ctx.fillStyle = "#efe2c6";
   ctx.fillRect(0, 0, width, height);
   if (bg && bg.complete && bg.naturalWidth > 0) {
-    const imgRatio = bg.naturalWidth / bg.naturalHeight;
-    const fullViewRatio = width / height;
-    let bgW, bgH, bgX, bgY;
-    if (fullViewRatio > imgRatio) {
-      bgW = width; bgH = width / imgRatio; bgX = 0; bgY = (height - bgH) / 2;
-    } else {
-      bgH = height; bgW = height * imgRatio; bgX = (width - bgW) / 2; bgY = 0;
-    }
-    ctx.save();
-    ctx.filter = "blur(22px) saturate(1.1) brightness(0.95)";
-    ctx.drawImage(bg, bgX - 24, bgY - 24, bgW + 48, bgH + 48);
-    ctx.restore();
-    ctx.fillStyle = "rgba(242, 226, 186, 0.22)";
+    // Düz görünmeyen, sıcak bej tonlarında yumuşak radyal gradyan arka plan
+    const bgGrad = ctx.createRadialGradient(
+      width * 0.5, height * 0.42, Math.min(width, height) * 0.1,
+      width * 0.5, height * 0.5, Math.max(width, height) * 0.85
+    );
+    bgGrad.addColorStop(0, "#f7eedb");
+    bgGrad.addColorStop(0.55, "#eadbc0");
+    bgGrad.addColorStop(1, "#d9c39e");
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
+    // Çok hafif yatay kağıt/ahşap doku çizgileri
+    ctx.fillStyle = "rgba(122, 90, 50, 0.03)";
+    for (let y = 0; y < height; y += 18) {
+      ctx.fillRect(0, y, width, 1);
+    }
+
+    const imgRatio = bg.naturalWidth / bg.naturalHeight;
     const viewRatio = width / floorY;
     let drawW, drawH, drawX, drawY;
     if (viewRatio > imgRatio) {
