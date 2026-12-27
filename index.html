@@ -653,35 +653,82 @@ function updateHud() {
 
 function drawBackground() {
   const bg = loadedImages.background;
-  ctx.fillStyle = "#efe2c6";
+
+  // Sıcak krem-bej defter sayfası radyal gradyanı
+  const bgGrad = ctx.createRadialGradient(
+    width * 0.5, height * 0.42, Math.min(width, height) * 0.1,
+    width * 0.5, height * 0.5, Math.max(width, height) * 0.85
+  );
+  bgGrad.addColorStop(0, "#f9f3e6");
+  bgGrad.addColorStop(0.6, "#f0e4cc");
+  bgGrad.addColorStop(1, "#e0cfa9");
+  ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
+
+  // Yatay çizgili defter çizgileri
+  ctx.strokeStyle = "rgba(110, 145, 175, 0.16)";
+  ctx.lineWidth = 1;
+  const lineSpacing = 28;
+  for (let y = 32; y < height; y += lineSpacing) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+
+  // Sol tarafta klasik dikey kırmızı defter kenar çizgisi
+  const marginX = Math.min(58, width * 0.055);
+  ctx.strokeStyle = "rgba(195, 85, 80, 0.28)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(marginX, 0);
+  ctx.lineTo(marginX, height);
+  ctx.stroke();
+
+  // Sol ve sağ kenarlarda defter spiral / dosya delikleri
+  const drawHole = (x, y) => {
+    ctx.fillStyle = "#d3bf99";
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(122, 90, 50, 0.25)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  };
+  for (let y = 70; y < height - 40; y += 92) {
+    if (marginX > 26) drawHole(marginX * 0.45, y);
+    if (width - marginX > 26) drawHole(width - marginX * 0.45, y);
+  }
+
   if (bg && bg.complete && bg.naturalWidth > 0) {
-    // Düz görünmeyen, sıcak bej tonlarında yumuşak radyal gradyan arka plan
-    const bgGrad = ctx.createRadialGradient(
-      width * 0.5, height * 0.42, Math.min(width, height) * 0.1,
-      width * 0.5, height * 0.5, Math.max(width, height) * 0.85
-    );
-    bgGrad.addColorStop(0, "#f7eedb");
-    bgGrad.addColorStop(0.55, "#eadbc0");
-    bgGrad.addColorStop(1, "#d9c39e");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, width, height);
-
-    // Çok hafif yatay kağıt/ahşap doku çizgileri
-    ctx.fillStyle = "rgba(122, 90, 50, 0.03)";
-    for (let y = 0; y < height; y += 18) {
-      ctx.fillRect(0, y, width, 1);
-    }
-
     const imgRatio = bg.naturalWidth / bg.naturalHeight;
     const viewRatio = width / floorY;
     let drawW, drawH, drawX, drawY;
     if (viewRatio > imgRatio) {
-      drawH = floorY; drawW = drawH * imgRatio; drawX = (width - drawW) / 2; drawY = 0;
+      drawH = floorY;
+      drawW = drawH * imgRatio;
+      drawX = (width - drawW) / 2;
+      drawY = 0;
     } else {
-      drawW = width; drawH = drawW / imgRatio; drawX = 0; drawY = floorY - drawH;
+      drawW = width;
+      drawH = drawW / imgRatio;
+      drawX = 0;
+      drawY = floorY - drawH;
     }
     bgBounds = { drawX, drawY, drawW, drawH };
+
+    // Ortadaki sınıf resminin yanlarına yumuşak gölge ve ince ahşap çerçeve çıtası
+    if (drawX > 2) {
+      ctx.save();
+      ctx.fillStyle = "rgba(70, 48, 25, 0.14)";
+      ctx.fillRect(drawX - 8, 0, 8, floorY);
+      ctx.fillRect(drawX + drawW, 0, 8, floorY);
+      ctx.fillStyle = "#8a5d36";
+      ctx.fillRect(drawX - 3, 0, 3, floorY);
+      ctx.fillRect(drawX + drawW, 0, 3, floorY);
+      ctx.restore();
+    }
+
     ctx.drawImage(bg, drawX, drawY, drawW, drawH);
   } else {
     bgBounds = { drawX: 0, drawY: 0, drawW: width, drawH: floorY };
@@ -694,7 +741,6 @@ function drawBackground() {
     ctx.strokeRect(width * 0.22, floorY * 0.18, width * 0.56, floorY * 0.45);
   }
 }
-
 function drawFloorAndCarpet() {
   const { drawX, drawW } = bgBounds;
   ctx.save();
