@@ -841,14 +841,41 @@ function drawLevelBanner() {
 function drawPlatforms() {
   const shelfImg = loadedImages.shelf;
   const hasShelfImg = shelfImg && shelfImg.complete && shelfImg.naturalWidth > 0;
-  platforms.forEach((p) => {
+
+  platforms.forEach((p, idx) => {
     const sx = p.x - cameraX;
     if (sx + p.w < -60 || sx > width + 60) return;
-    if (hasShelfImg) { ctx.drawImage(shelfImg, sx, p.y - 6, p.w, p.h + 24); return; }
+
+    if (hasShelfImg) {
+      const imgRatio = shelfImg.naturalWidth / shelfImg.naturalHeight;
+
+      // Her platform için sabit olmayan, deterministik boyut varyasyonu (0.76 - 1.18 arası)
+      const seed = Math.abs(Math.sin((idx + 1) * 12.9898 + p.x * 0.017)) % 1;
+      const widthFactor = Math.min(1.22, Math.max(0.76, p.w / 195));
+      const heightFactor = (0.82 + seed * 0.34) * widthFactor;
+
+      let dw = p.w * (0.9 + seed * 0.16);
+      let dh = dw / imgRatio;
+
+      const maxH = (p.h + 26) * heightFactor;
+      if (dh > maxH) {
+        dh = maxH;
+        dw = dh * imgRatio;
+      }
+
+      const dx = sx + (p.w - dw) / 2;
+      const dy = (p.y + p.h) - dh;
+
+      ctx.drawImage(shelfImg, dx, dy, dw, dh);
+      return;
+    }
+
+    // Fallback çizim
     ctx.fillStyle = "rgba(43, 33, 26, 0.22)";
     ctx.beginPath();
     ctx.roundRect(sx + 4, p.y + 8, p.w, p.h, 6);
     ctx.fill();
+
     const grad = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
     grad.addColorStop(0, "#b5743f");
     grad.addColorStop(1, "#7c4a24");
@@ -859,18 +886,20 @@ function drawPlatforms() {
     ctx.roundRect(sx, p.y, p.w, p.h, 6);
     ctx.fill();
     ctx.stroke();
+
     ctx.fillStyle = "rgba(255, 240, 210, 0.35)";
     ctx.fillRect(sx + 6, p.y + 3, p.w - 12, 4);
+
     const bookColors = ["#8c2f2f", "#3a5a40", "#365169", "#d4a03a", "#9c6239"];
-    let bx = sx + 10, idx = 0;
+    let bx = sx + 10, bIdx = 0;
     while (bx + 12 < sx + p.w - 10) {
-      ctx.fillStyle = bookColors[idx % bookColors.length];
+      ctx.fillStyle = bookColors[bIdx % bookColors.length];
       ctx.fillRect(bx, p.y + 9, 9, p.h - 14);
-      bx += 14; idx++;
+      bx += 14;
+      bIdx++;
     }
   });
 }
-
 function drawPuzzles(now) {
   const puzzleImg = loadedImages.puzzle;
   const hasPuzzleImg = puzzleImg && puzzleImg.complete && puzzleImg.naturalWidth > 0;
