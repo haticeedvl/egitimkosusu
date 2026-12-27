@@ -28,7 +28,6 @@
       height: 100%;
       background: #efe5d1;
     }
-    /* Custom subtle animations for modals */
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.92) translateY(16px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
@@ -41,30 +40,88 @@
       background-image:
         radial-gradient(ellipse at center, rgba(255, 250, 235, 0.72) 0%, rgba(218, 191, 138, 0.55) 100%),
         repeating-linear-gradient(0deg, rgba(120, 82, 38, 0.03) 0px, rgba(120, 82, 38, 0.03) 1px, transparent 1px, transparent 22px);
-      border: 2px solid #9c7a49;
-      outline: 1px solid rgba(156, 122, 73, 0.45);
-      outline-offset: -7px;
-      box-shadow:
-        inset 0 0 38px rgba(133, 94, 44, 0.28),
-        0 14px 36px rgba(32, 22, 14, 0.35);
-      border-radius: 6px !important;
     }
-    .ctrl-btn {
-      background: linear-gradient(180deg, #f6e9cc 0%, #e4cfa3 100%);
-      border: 1.5px solid #8a683a;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 3px 0 #664a26;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    /* Bölüm Sonu Temiz ve Net Puzzle Birleşme Alanı (Yazılı Kağıt Dilimleri) */
+    .puzzle-assembly-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background: transparent;
+      overflow: visible;
+      transition: border-color 0.4s ease, background-color 0.4s ease;
     }
-    .ctrl-btn:active, .ctrl-btn.pressed {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #66472c;
+    .puzzle-assembly-stage.merged {
+      border-color: #9c7a49;
+      background: #fff9eb;
+      overflow: hidden;
     }
-    /* Scrollbar for full CV summary */
-    .cv-scroll::-webkit-scrollbar { width: 8px; }
-    .cv-scroll::-webkit-scrollbar-track { background: #efe5d1; border-radius: 8px; }
-    .cv-scroll::-webkit-scrollbar-thumb { background: #b8986a; border-radius: 8px; }
+    .puzzle-measure {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .puzzle-piece-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      animation: puzzleTileIn 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .puzzle-piece-content {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #fff9eb;
+      box-shadow: 0 6px 18px rgba(58, 43, 32, 0.16);
+    }
+    .puzzle-grid-lines {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+    .puzzle-grid-cell {
+      border: 1px dashed rgba(156, 122, 73, 0.45);
+    }
+    .puzzle-assembly-stage.merged .puzzle-grid-lines {
+      opacity: 0;
+    }
+    .puzzle-final-content {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      background: #fff9eb;
+    }
+    .puzzle-assembly-stage.merged .puzzle-final-content {
+      opacity: 1;
+    }
+    .puzzle-assembly-stage.merged .puzzle-piece-layer {
+      opacity: 0 !important;
+      transition: opacity 0.4s ease;
+    }
+    @keyframes puzzleTileIn {
+      0% {
+        opacity: 0;
+        transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(0.9) rotate(var(--rot, 0deg));
+      }
+      45% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+    }
 
-    /* Red Velvet Stage Curtain */
+    /* Kırmızı Kadife Sahne Perdesi */
     .curtain-panel {
       position: fixed;
       top: 0;
@@ -88,7 +145,7 @@
     .curtain-left.open { transform: translateX(-102%); }
     .curtain-right.open { transform: translateX(102%); }
 
-    /* Character Selection Cards */
+    /* Karakter Seçim Kartları */
     .char-card {
       border: 1.5px solid #b89a6a;
       background: rgba(255, 249, 235, 0.65);
@@ -105,7 +162,7 @@
       box-shadow: inset 0 0 0 1px rgba(125, 54, 35, 0.35);
     }
 
-    /* Clean A4 PDF / Print Styles */
+    /* Temiz A4 PDF / Yazdırma Stilleri */
     @media print {
       @page { size: A4; margin: 12mm; }
       body { background: #fff !important; overflow: visible !important; }
@@ -137,16 +194,15 @@
 </head>
 <body class="relative w-full h-full">
 
-  <!-- Game Canvas -->
+  <!-- Oyun Canvas -->
   <canvas id="gameCanvas"></canvas>
 
-  <!-- RED VELVET CURTAIN OVERLAY (Covers game until Start is clicked) -->
+  <!-- Kırmızı Kadife Perde -->
   <div id="curtainLeft" class="curtain-panel curtain-left"></div>
   <div id="curtainRight" class="curtain-panel curtain-right"></div>
 
-  <!-- TOP HUD (Always accessible) -->
+  <!-- Üst HUD -->
   <header class="fixed top-0 left-0 right-0 z-20 flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5 sm:py-3 pointer-events-none">
-    <!-- Left: Current Classroom & Puzzle Progress -->
     <div class="flex items-center gap-2.5 bg-[#f4e5c6]/95 border border-[#9c7a49] rounded px-3 py-1.5 sm:px-3.5 sm:py-2 shadow-sm pointer-events-auto" style="box-shadow: inset 0 0 12px rgba(133,94,44,0.18);">
       <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-sm bg-[#8a3d2a] border border-[#5e2719] flex items-center justify-center text-[#fbf3e2] font-bold text-sm" id="hudLevelBadge">
         1
@@ -155,14 +211,10 @@
         <div id="hudLevelTitle" class="text-xs sm:text-sm font-semibold text-[#3a2b20] leading-tight">
           1. Sınıf: Kişisel Bilgiler
         </div>
-        <!-- 4 Golden Puzzle Slots -->
-        <div class="flex items-center gap-1.5 mt-1" id="hudPuzzleSlots" aria-label="Puzzle İlerlemesi">
-          <!-- Slots filled dynamically -->
-        </div>
+        <div class="flex items-center gap-1.5 mt-1" id="hudPuzzleSlots" aria-label="Puzzle İlerlemesi"></div>
       </div>
     </div>
 
-    <!-- Right: Sound toggle & Skip to Full CV -->
     <div class="flex items-center gap-2 pointer-events-auto">
       <button id="soundToggleBtn" type="button" title="Sesi Aç/Kapat"
         class="px-2.5 py-1.5 bg-[#f4e5c6]/95 hover:bg-[#e8d4ad] border border-[#9c7a49] rounded text-[#4a3525] font-medium text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
@@ -175,7 +227,7 @@
     </div>
   </header>
 
-  <!-- ON-SCREEN CONTROLS (Bottom bar for mobile & desktop click) -->
+  <!-- Ekran İçi Kontroller -->
   <div id="mobileControls" class="fixed bottom-4 left-0 right-0 z-20 flex items-end justify-between px-4 sm:px-8 pointer-events-none hidden">
     <button id="duckBtn" type="button"
       class="ctrl-btn pointer-events-auto flex flex-col items-center justify-center w-20 h-20 rounded-xl text-[#4a3525] font-semibold">
@@ -190,17 +242,17 @@
     </div>
   </div>
 
-  <!-- START OVERLAY (Sits above the red velvet curtains) -->
+  <!-- Başlangıç Ekranı -->
   <div id="startOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-4">
     <div class="paper-card max-w-md w-full p-7 sm:p-8 text-center animate-pop-in">
       <div class="text-[11px] uppercase tracking-[0.22em] font-semibold text-[#7a5a32] mb-1">İnteraktif Özgeçmiş</div>
       <h1 class="font-serif-title text-2xl sm:text-3xl font-bold text-[#332316] mb-2">Hatice Nur Develi</h1>
       <div class="w-20 h-[1px] bg-[#9c7a49] mx-auto mb-3"></div>
       <p class="text-sm text-[#4e3b28] leading-relaxed mb-5">
-        4 sınıfı gez, her sınıftaki <b>4 puzzle parçasını</b> topla ve özgeçmişimi incele. Engellere değsen bile oyun başa dönmez, rahatça devam eder.
+        4 sınıfı gez, her sınıftaki <b>puzzle parçalarını</b> topla ve özgeçmişimi incele.
       </p>
 
-      <!-- Character Selection -->
+      <!-- Karakter Seçimi -->
       <div class="mb-5 text-left">
         <div class="text-[11px] font-semibold uppercase tracking-wider text-[#8a6a4a] mb-2 text-center">Karakter Seçimi</div>
         <div class="grid grid-cols-3 gap-2" id="charSelector">
@@ -217,7 +269,7 @@
             <span class="text-[11px] font-semibold text-[#3f2c1e]">Lacivert Ceket</span>
           </button>
         </div>
-        <!-- Custom Face Upload -->
+        <!-- Özel Yüz Yükleme -->
         <div class="mt-2.5 flex items-center justify-center gap-2">
           <label for="faceUploadInput"
             class="cursor-pointer bg-[#fff8e6]/80 hover:bg-[#ebd7b2] border border-[#9c7a49] text-[#3f2c1e] text-[11px] font-semibold px-3 py-1.5 rounded flex items-center gap-1.5 transition">
@@ -262,7 +314,7 @@
     </div>
   </div>
 
-  <!-- LEVEL COMPLETE CV MODAL -->
+  <!-- Sınıf Tamamlandı Modal -->
   <div id="levelModal" class="fixed inset-0 z-30 flex items-center justify-center bg-[#2b211a]/55 p-4 hidden">
     <div class="paper-card rounded-xl max-w-xl w-full p-6 animate-pop-in relative">
       <div class="flex items-center justify-between gap-3 border-b border-[#dfd2bc] pb-3 mb-4">
@@ -271,7 +323,6 @@
             🧩
           </div>
           <div>
-            <div class="text-[11px] uppercase tracking-wider font-semibold text-[#8a6a4a]">Sınıf Tamamlandı</div>
             <h2 id="modalTitle" class="font-serif-title text-xl sm:text-2xl font-bold text-[#332419]"></h2>
           </div>
         </div>
@@ -280,9 +331,7 @@
         </span>
       </div>
 
-      <div id="modalBody" class="text-sm text-[#4a3728] space-y-2.5 mb-5 max-h-[55vh] overflow-y-auto cv-scroll pr-1">
-        <!-- Populated dynamically from CV_DATA -->
-      </div>
+      <div id="modalBody" class="text-sm text-[#4a3728] space-y-2.5 mb-5 max-h-[60vh] overflow-visible pr-0"></div>
 
       <div class="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-2 border-t border-[#dfd2bc]">
         <button id="nextLevelBtn" type="button"
@@ -293,10 +342,9 @@
     </div>
   </div>
 
-  <!-- FINAL FULL CV SUMMARY MODAL -->
+  <!-- Tüm CV Özeti Modal -->
   <div id="finalCvModal" class="fixed inset-0 z-40 flex items-center justify-center bg-[#2b211a]/70 p-3 sm:p-6 hidden">
     <div class="paper-card rounded-xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-pop-in">
-      <!-- Classic Editorial Portfolio Header -->
       <div class="bg-[#3a2c22] text-[#fbf7ef] px-6 py-5 flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#b89252]">
         <div class="flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-lg bg-[#fbf7ef]/10 border border-[#b89252]/60 flex items-center justify-center text-2xl">
@@ -304,8 +352,8 @@
           </div>
           <div>
             <div class="text-[11px] uppercase tracking-widest text-[#d8b87a] font-semibold">Özgeçmiş Dosyası</div>
-            <h2 id="finalCvName" class="font-serif-title text-2xl sm:text-3xl font-bold leading-tight">Ad Soyad</h2>
-            <p id="finalCvRole" class="text-xs sm:text-sm text-[#e8dcc8]">Sınıf Öğretmenliği Mezunu / Eğitimci</p>
+            <h2 id="finalCvName" class="font-serif-title text-2xl sm:text-3xl font-bold leading-tight">Hatice Nur Develi</h2>
+            <p id="finalCvRole" class="text-xs sm:text-sm text-[#e8dcc8]">Sınıf Öğretmenliği | Ege Üniversitesi — İzmir, Türkiye</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -319,28 +367,19 @@
           </button>
         </div>
       </div>
-
-      <!-- All 4 CV Sections Grid -->
-      <div id="finalCvGrid" class="p-5 sm:p-6 overflow-y-auto cv-scroll grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Populated dynamically from CV_DATA -->
-      </div>
+      <div id="finalCvGrid" class="p-5 sm:p-6 overflow-y-auto cv-scroll grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </div>
   </div>
 
 <script>
-/* ============================================================================
- * 2. MODÜLER GÖRSEL & ASSET YAPISI (ASSETS_CONFIG)
- * Kendi görsellerini cv_oyunu.html ile AYNI klasöre aşağıdaki isimlerle koy.
- * Dosya bulunamazsa otomatik olarak şık vektör çizim çalışmaya devam eder.
- * ============================================================================ */
 const ASSETS_CONFIG = {
-  background: "arkaplan.jpeg",              // Sınıf arka planı (16:9)
-  shelf: "kitaplik_platform.png",           // Zıplanan kitaplık platformu
-  hangingObstacle: "sarkan_kitaplik.png",   // Tavandan sarkan kitaplık engeli (eğilerek geçilen)
-  carpet: "zemin_hali.png",                 // Kırmızı halı şeridi
-  puzzle: "puzzle.png",                     // Toplanan puzzle parçası
-  characterRun: "karakter_kosma.png",       // Öğretmen koşma görseli (opsiyonel)
-  characterJump: "karakter_ziplama.png"     // Öğretmen zıplama görseli (opsiyonel)
+  background: "arkaplan.jpeg",
+  shelf: "kitaplik_platform.png",
+  hangingObstacle: "sarkan_kitaplik.png",
+  carpet: "zemin_hali.png",
+  puzzle: "puzzle.png",
+  characterRun: "karakter_kosma.png",
+  characterJump: "karakter_ziplama.png"
 };
 
 const CV_DATA = [
@@ -409,9 +448,6 @@ Object.entries(ASSETS_CONFIG).forEach(([key, src]) => {
 });
 
 let customFaceImg = null;
-/* ============================================================================
- * 3. KARAKTER TEMALARI (3 Seçilebilir Karakter)
- * ============================================================================ */
 const CHARACTER_THEMES = [
   { name: "Klasik Hırka", top: "#b5553b", topDark: "#823824", scarf: "#e2b254", hair: "#4a3020", pants: "#3b3532", bag: "#3a5a40" },
   { name: "Adaçayı Önlük", top: "#4f6d52", topDark: "#364f39", scarf: "#f0d9b5", hair: "#2c221e", pants: "#463d38", bag: "#8a5a36" },
@@ -419,12 +455,8 @@ const CHARACTER_THEMES = [
 ];
 let selectedCharIndex = 0;
 
-/* ============================================================================
- * 4. SES SİSTEMİ (Web Audio API - Harici dosya gerektirmez)
- * ============================================================================ */
 let soundEnabled = true;
 let audioCtx = null;
-
 function ensureAudio() {
   if (!soundEnabled) return null;
   if (!audioCtx) {
@@ -434,26 +466,22 @@ function ensureAudio() {
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   return audioCtx;
 }
-
 function playTone(freq, duration = 0.12, type = "sine", vol = 0.08, slideTo = null) {
-  const ctx = ensureAudio();
-  if (!ctx) return;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
+  const ctxA = ensureAudio();
+  if (!ctxA) return;
+  const osc = ctxA.createOscillator();
+  const gain = ctxA.createGain();
   osc.type = type;
-  osc.frequency.setValueAtTime(freq, ctx.currentTime);
-  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
-  gain.gain.setValueAtTime(vol, ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+  osc.frequency.setValueAtTime(freq, ctxA.currentTime);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctxA.currentTime + duration);
+  gain.gain.setValueAtTime(vol, ctxA.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctxA.currentTime + duration);
   osc.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(ctxA.destination);
   osc.start();
-  osc.stop(ctx.currentTime + duration);
+  osc.stop(ctxA.currentTime + duration);
 }
 
-/* ============================================================================
- * 5. OYUN DURUMU VE FİZİK AYARLARI
- * ============================================================================ */
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -483,8 +511,16 @@ let assemblyTimer = 0;
 let lastTime = 0;
 let runCycle = 0;
 let bumpFlash = 0;
+let bumpCooldownTimer = 0;
+let shakeTimer = 0;
+let isBlockedOnObstacle = false;
 
-// Arka planın ekranda oturduğu alan (zemin & halı hizalaması için)
+let particles = [];
+let platforms = [];
+let puzzles = [];
+let obstacles = [];
+let floatingTexts = [];
+
 let bgBounds = { drawX: 0, drawY: 0, drawW: width, drawH: floorY };
 let levelEndX = 2800;
 
@@ -501,6 +537,8 @@ const player = {
   jumpForce: -720,
   grounded: true,
   ducking: false,
+  duckHeld: false,
+  slideTimer: 0,
   coyoteTimer: 0,
   invulnTimer: 0
 };
@@ -520,11 +558,9 @@ function resizeCanvas() {
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
-/* ============================================================================
- * 6. BÖLÜM OLUŞTURMA (1. Sınıf: 4, diğer her sınıf +1 puzzle parçası)
- * ============================================================================ */
 function getRequiredPuzzles(levelIdx) {
-  return 4 + levelIdx; // 0->4, 1->5, 2->6, 3->7
+  const counts = [4, 6, 4, 6];
+  return counts[levelIdx] ?? 4;
 }
 
 function buildLevel(levelIdx) {
@@ -532,13 +568,17 @@ function buildLevel(levelIdx) {
   collectedCount = 0;
   requiredCount = getRequiredPuzzles(levelIdx);
   missedWarningTimer = 0;
-  levelBannerTimer = 3.2; // Bölüm ismi animasyon süresi
+  levelBannerTimer = 3.2;
   jumpBufferTimer = 0;
   cameraX = 0;
+  bumpCooldownTimer = 0;
+  shakeTimer = 0;
+  isBlockedOnObstacle = false;
   particles = [];
   platforms = [];
   puzzles = [];
   obstacles = [];
+  floatingTexts = [];
 
   player.x = Math.min(180, width * 0.22);
   player.h = player.standH;
@@ -547,126 +587,49 @@ function buildLevel(levelIdx) {
   player.vx = 325 + levelIdx * 18;
   player.grounded = true;
   player.ducking = false;
+  player.duckHeld = false;
+  player.slideTimer = 0;
   player.coyoteTimer = 0;
   player.invulnTimer = 0;
 
-  const segmentGap = 720;
   let cursorX = 560;
-
   for (let i = 0; i < requiredCount; i++) {
-    // Tekdüzeliği kırmak için sürekli değişen düzen, uzunluk ve adım sayısı
     const pattern = (i + levelIdx) % 4;
-    const shortW = 115 + ((i * 29) % 35);   // Kısa basamak: 115 - 150px
-    const midW = 175 + ((i * 37) % 50);     // Orta platform: 175 - 225px
-    const longW = 265 + ((i * 43) % 60);    // Uzun platform: 265 - 325px
+    const shortW = 115 + ((i * 29) % 35);
+    const midW = 175 + ((i * 37) % 50);
+    const longW = 265 + ((i * 43) % 60);
     const gapJitter = ((i * 53 + levelIdx * 19) % 90) - 35;
 
     if (levelIdx >= 2 && pattern === 0) {
-      // SADECE 3. ve 4. sınıflarda: 4 adımlı yükselen parkur
       const w1 = shortW, w2 = midW, w3 = shortW + 20, w4 = longW - 20;
-      const y1 = floorY - 82;
-      const y2 = y1 - 68;
-      const y3 = y2 - 64;
-      const y4 = y3 - 48;
-
-      const x1 = cursorX;
-      const x2 = x1 + w1 + 55;
-      const x3 = x2 + w2 + 50;
-      const x4 = x3 + w3 + 55;
-
-      platforms.push({ x: x1, y: y1, w: w1, h: 28 });
-      platforms.push({ x: x2, y: y2, w: w2, h: 28 });
-      platforms.push({ x: x3, y: y3, w: w3, h: 28 });
-      platforms.push({ x: x4, y: y4, w: w4, h: 28 });
-
-      puzzles.push({
-        id: i,
-        x: x4 + w4 / 2,
-        y: y4 - 46,
-        collected: false,
-        bobOffset: i * 1.4
-      });
-
-      obstacles.push({
-        type: "hanging",
-        x: x4 + w4 + 140,
-        y: 0,
-        w: 105,
-        h: floorY - 50,
-        hit: false
-      });
-
-      cursorX = x4 + w4 + 280 + gapJitter;
+      const y1 = floorY - 82, y2 = y1 - 68, y3 = y2 - 64, y4 = y3 - 48;
+      const x1 = cursorX, x2 = x1 + w1 + 55, x3 = x2 + w2 + 50, x4 = x3 + w3 + 55;
+      platforms.push({ x: x1, y: y1, w: w1, h: 28 }, { x: x2, y: y2, w: w2, h: 28 }, { x: x3, y: y3, w: w3, h: 28 }, { x: x4, y: y4, w: w4, h: 28 });
+      puzzles.push({ id: i, x: x4 + w4 / 2, y: y4 - 46, collected: false, bobOffset: i * 1.4 });
+      obstacles.push({ type: "hanging", x: x4 + w4 + 280, y: 0, w: 105, h: floorY - 50, hit: false });
+      cursorX = x4 + w4 + 540 + gapJitter;
     } else if (pattern === 1 || pattern === 3) {
-      // Tüm sınıflarda: 3 adımlı (kısa -> uzun -> orta) parkur
       const w1 = shortW, w2 = longW - 25, w3 = midW;
-      const y1 = floorY - 86;
-      const y2 = y1 - 72;
-      const y3 = y2 - (i % 2 === 0 ? 58 : -30);
-
-      const x1 = cursorX;
-      const x2 = x1 + w1 + 55;
-      const x3 = x2 + w2 + 55;
-
-      platforms.push({ x: x1, y: y1, w: w1, h: 28 });
-      platforms.push({ x: x2, y: y2, w: w2, h: 28 });
-      platforms.push({ x: x3, y: y3, w: w3, h: 28 });
-
-      puzzles.push({
-        id: i,
-        x: x3 + w3 / 2,
-        y: y3 - 46,
-        collected: false,
-        bobOffset: i * 1.4
-      });
-
-      const obsX = pattern === 1 ? x1 - 165 : x3 + w3 + 145;
-      if (obsX > 420) {
-        obstacles.push({
-          type: "hanging",
-          x: obsX,
-          y: 0,
-          w: 98 + (i % 3) * 12,
-          h: floorY - 50,
-          hit: false
-        });
+      const y1 = floorY - 86, y2 = y1 - 72, y3 = y2 - (i % 2 === 0 ? 58 : -30);
+      const x1 = cursorX, x2 = x1 + w1 + 55, x3 = x2 + w2 + 55;
+      platforms.push({ x: x1, y: y1, w: w1, h: 28 }, { x: x2, y: y2, w: w2, h: 28 }, { x: x3, y: y3, w: w3, h: 28 });
+      puzzles.push({ id: i, x: x3 + w3 / 2, y: y3 - 46, collected: false, bobOffset: i * 1.4 });
+      const obsX = pattern === 1 ? x1 - 280 : x3 + w3 + 270;
+      if (obsX > 520) {
+        obstacles.push({ type: "hanging", x: obsX, y: 0, w: 98 + (i % 3) * 12, h: floorY - 50, hit: false });
       }
-
-      cursorX = x3 + w3 + 220 + gapJitter;
+      cursorX = x3 + w3 + (pattern === 1 ? 300 : 520) + gapJitter;
     } else {
-      // 2 adımlı (uzun -> kısa veya kısa -> uzun) hızlı parkur
       const w1 = i % 2 === 0 ? longW : shortW;
       const w2 = i % 2 === 0 ? shortW + 25 : longW - 30;
-      const y1 = floorY - 92;
-      const y2 = y1 - 78;
-
-      const x1 = cursorX;
-      const x2 = x1 + w1 + 45;
-
-      platforms.push({ x: x1, y: y1, w: w1, h: 28 });
-      platforms.push({ x: x2, y: y2, w: w2, h: 28 });
-
-      puzzles.push({
-        id: i,
-        x: x2 + w2 / 2,
-        y: y2 - 46,
-        collected: false,
-        bobOffset: i * 1.4
-      });
-
-      obstacles.push({
-        type: "hanging",
-        x: x2 + w2 + 150,
-        y: 0,
-        w: 110,
-        h: floorY - 50,
-        hit: false
-      });
-
-      cursorX = x2 + w2 + 260 + gapJitter;
+      const y1 = floorY - 92, y2 = y1 - 78;
+      const x1 = cursorX, x2 = x1 + w1 + 45;
+      platforms.push({ x: x1, y: y1, w: w1, h: 28 }, { x: x2, y: y2, w: w2, h: 28 });
+      puzzles.push({ id: i, x: x2 + w2 / 2, y: y2 - 46, collected: false, bobOffset: i * 1.4 });
+      obstacles.push({ type: "hanging", x: x2 + w2 + 270, y: 0, w: 110, h: floorY - 50, hit: false });
+      cursorX = x2 + w2 + 520 + gapJitter;
     }
   }
-
   levelEndX = cursorX + 180;
   updateHud();
 }
@@ -675,74 +638,50 @@ function updateHud() {
   const data = CV_DATA[currentLevelIndex];
   document.getElementById("hudLevelBadge").textContent = data.id;
   document.getElementById("hudLevelTitle").textContent = data.doorTitle;
-
   const slots = document.getElementById("hudPuzzleSlots");
   slots.innerHTML = "";
   for (let i = 0; i < requiredCount; i++) {
     const filled = i < collectedCount;
     const div = document.createElement("div");
     div.className = `w-5 h-5 rounded-sm border flex items-center justify-center text-[10px] font-bold transition-all ${
-      filled
-        ? "bg-[#d89c3a] border-[#8a5c17] text-white"
-        : "bg-[#fff8e6]/60 border-[#b89a6a] text-[#b89a6a]"
+      filled ? "bg-[#d89c3a] border-[#8a5c17] text-white" : "bg-[#fff8e6]/60 border-[#b89a6a] text-[#b89a6a]"
     }`;
     div.textContent = filled ? "✓" : "·";
     slots.appendChild(div);
   }
 }
 
-/* ============================================================================
- * 7. ÇİZİM FONKSİYONLARI
- * ============================================================================ */
 function drawBackground() {
   const bg = loadedImages.background;
   ctx.fillStyle = "#efe2c6";
   ctx.fillRect(0, 0, width, height);
-
   if (bg && bg.complete && bg.naturalWidth > 0) {
-    // 1. Katman: Tüm ekranı kaplayan sıcak ve yumuşak BLUR arka plan (boşlukları doldurur)
     const imgRatio = bg.naturalWidth / bg.naturalHeight;
     const fullViewRatio = width / height;
     let bgW, bgH, bgX, bgY;
     if (fullViewRatio > imgRatio) {
-      bgW = width;
-      bgH = width / imgRatio;
-      bgX = 0;
-      bgY = (height - bgH) / 2;
+      bgW = width; bgH = width / imgRatio; bgX = 0; bgY = (height - bgH) / 2;
     } else {
-      bgH = height;
-      bgW = height * imgRatio;
-      bgX = (width - bgW) / 2;
-      bgY = 0;
+      bgH = height; bgW = height * imgRatio; bgX = (width - bgW) / 2; bgY = 0;
     }
     ctx.save();
     ctx.filter = "blur(22px) saturate(1.1) brightness(0.95)";
     ctx.drawImage(bg, bgX - 24, bgY - 24, bgW + 48, bgH + 48);
     ctx.restore();
-
-    // Tatlı sıcak tonlu hafif örtü (blur ile ana görselin ayrışmasını yumuşatır)
     ctx.fillStyle = "rgba(242, 226, 186, 0.22)";
     ctx.fillRect(0, 0, width, height);
 
-    // 2. Katman: Kırpılmadan tam oranıyla oturan net ana arka plan
     const viewRatio = width / floorY;
     let drawW, drawH, drawX, drawY;
     if (viewRatio > imgRatio) {
-      drawH = floorY;
-      drawW = drawH * imgRatio;
-      drawX = (width - drawW) / 2;
-      drawY = 0;
+      drawH = floorY; drawW = drawH * imgRatio; drawX = (width - drawW) / 2; drawY = 0;
     } else {
-      drawW = width;
-      drawH = drawW / imgRatio;
-      drawX = 0;
-      drawY = floorY - drawH;
+      drawW = width; drawH = drawW / imgRatio; drawX = 0; drawY = floorY - drawH;
     }
     bgBounds = { drawX, drawY, drawW, drawH };
     ctx.drawImage(bg, drawX, drawY, drawW, drawH);
   } else {
     bgBounds = { drawX: 0, drawY: 0, drawW: width, drawH: floorY };
-    // Temiz yedek sınıf duvarı
     ctx.fillStyle = "#f2e2ba";
     ctx.fillRect(0, 0, width, floorY);
     ctx.fillStyle = "#454a4f";
@@ -755,31 +694,23 @@ function drawBackground() {
 
 function drawFloorAndCarpet() {
   const { drawX, drawW } = bgBounds;
-
   ctx.save();
-  // Taban ve halıyı arka plan genişliğiyle birebir sınırla
   ctx.beginPath();
   ctx.rect(drawX, floorY, drawW, height - floorY);
   ctx.clip();
-
-  // Ahşap zemin
   const floorGrad = ctx.createLinearGradient(0, floorY, 0, height);
   floorGrad.addColorStop(0, "#8f6239");
   floorGrad.addColorStop(1, "#6b4727");
   ctx.fillStyle = floorGrad;
   ctx.fillRect(drawX, floorY, drawW, height - floorY);
 
-  // Kırmızı halı şeridi
   const carpetH = 38;
   ctx.fillStyle = "#8c1d1d";
   ctx.fillRect(drawX, floorY, drawW, carpetH);
-
-  // Altın kenar şeritleri
   ctx.fillStyle = "#d9a441";
   ctx.fillRect(drawX, floorY, drawW, 4);
   ctx.fillRect(drawX, floorY + carpetH - 4, drawW, 4);
 
-  // Kayan halı deseni
   const tile = 90;
   const offset = -(cameraX % tile);
   ctx.fillStyle = "rgba(217, 164, 65, 0.35)";
@@ -793,45 +724,30 @@ function drawFloorAndCarpet() {
     ctx.fill();
   }
   ctx.restore();
-
-  // Kenarlarda yumuşak çerçeve geçişi
-  ctx.fillStyle = "rgba(77, 47, 26, 0.18)";
-  ctx.fillRect(drawX, floorY, 2, height - floorY);
-  ctx.fillRect(drawX + drawW - 2, floorY, 2, height - floorY);
 }
 
 function drawDoorIntro() {
-  const doorW = 104;
-  const doorH = 182;
-  // Kapı arka plan içinde sabit bir konumda durur, hareket etmez
+  const doorW = 104, doorH = 182;
   const doorX = bgBounds.drawX + bgBounds.drawW * 0.58;
   const doorY = floorY - doorH;
   const openRatio = Math.min(1, doorIntroTimer / 0.85);
-
-  // İç aydınlık
   const glow = ctx.createLinearGradient(doorX, doorY, doorX, floorY);
   glow.addColorStop(0, "#fff5d6");
   glow.addColorStop(1, "#f2d89f");
   ctx.fillStyle = glow;
   ctx.fillRect(doorX, doorY, doorW, doorH);
-
-  // Sağ menteşeden açılan kapı kanadı
   const leafW = doorW * (1 - openRatio * 0.88);
   ctx.fillStyle = "#7a4d2c";
   ctx.fillRect(doorX + (doorW - leafW), doorY, leafW, doorH);
   ctx.strokeStyle = "#4d2f1a";
   ctx.lineWidth = 4;
   ctx.strokeRect(doorX, doorY, doorW, doorH);
-
-  // Kapı kolu (sol tarafta)
   if (leafW > 22) {
     ctx.fillStyle = "#e0b354";
     ctx.beginPath();
     ctx.arc(doorX + (doorW - leafW) + 12, doorY + doorH * 0.56, 4.5, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  // Kapı üstü tabela
   const data = CV_DATA[currentLevelIndex];
   const labelW = 240;
   ctx.fillStyle = "#f4e5c6";
@@ -848,31 +764,17 @@ function drawDoorIntro() {
 
 function drawLevelBanner() {
   if (levelBannerTimer <= 0) return;
-  const total = 3.2;
-  const elapsed = total - levelBannerTimer;
-  let alpha = 1;
-  let offsetY = 0;
-
-  if (elapsed < 0.45) {
-    const t = elapsed / 0.45;
-    alpha = t;
-    offsetY = (1 - t) * -18;
-  } else if (levelBannerTimer < 0.65) {
-    const t = levelBannerTimer / 0.65;
-    alpha = t;
-    offsetY = (1 - t) * -14;
-  }
-
+  const total = 3.2, elapsed = total - levelBannerTimer;
+  let alpha = 1, offsetY = 0;
+  if (elapsed < 0.45) { const t = elapsed / 0.45; alpha = t; offsetY = (1 - t) * -18; }
+  else if (levelBannerTimer < 0.65) { const t = levelBannerTimer / 0.65; alpha = t; offsetY = (1 - t) * -14; }
   const data = CV_DATA[currentLevelIndex];
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   ctx.translate(width / 2, 108 + offsetY);
-
   const text = `${data.icon}  ${data.doorTitle}`;
   ctx.font = "700 20px 'Playfair Display', Georgia, serif";
-  const boxW = Math.max(280, ctx.measureText(text).width + 54);
-  const boxH = 48;
-
+  const boxW = Math.max(280, ctx.measureText(text).width + 54), boxH = 48;
   ctx.fillStyle = "#f4e5c6";
   ctx.strokeStyle = "#8a683a";
   ctx.lineWidth = 2;
@@ -880,13 +782,6 @@ function drawLevelBanner() {
   ctx.roundRect(-boxW / 2, -boxH / 2, boxW, boxH, 8);
   ctx.fill();
   ctx.stroke();
-
-  ctx.strokeStyle = "rgba(156, 122, 73, 0.45)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.roundRect(-boxW / 2 + 5, -boxH / 2 + 5, boxW - 10, boxH - 10, 5);
-  ctx.stroke();
-
   ctx.fillStyle = "#332316";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -897,23 +792,14 @@ function drawLevelBanner() {
 function drawPlatforms() {
   const shelfImg = loadedImages.shelf;
   const hasShelfImg = shelfImg && shelfImg.complete && shelfImg.naturalWidth > 0;
-
   platforms.forEach((p) => {
     const sx = p.x - cameraX;
     if (sx + p.w < -60 || sx > width + 60) return;
-
-    if (hasShelfImg) {
-      ctx.drawImage(shelfImg, sx, p.y - 6, p.w, p.h + 24);
-      return;
-    }
-
-    // Gölge
+    if (hasShelfImg) { ctx.drawImage(shelfImg, sx, p.y - 6, p.w, p.h + 24); return; }
     ctx.fillStyle = "rgba(43, 33, 26, 0.22)";
     ctx.beginPath();
     ctx.roundRect(sx + 4, p.y + 8, p.w, p.h, 6);
     ctx.fill();
-
-    // Ahşap raf gövdesi
     const grad = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
     grad.addColorStop(0, "#b5743f");
     grad.addColorStop(1, "#7c4a24");
@@ -924,20 +810,14 @@ function drawPlatforms() {
     ctx.roundRect(sx, p.y, p.w, p.h, 6);
     ctx.fill();
     ctx.stroke();
-
-    // Üst parlak kenar
     ctx.fillStyle = "rgba(255, 240, 210, 0.35)";
     ctx.fillRect(sx + 6, p.y + 3, p.w - 12, 4);
-
-    // Küçük renkli kitap sırtları detayı
     const bookColors = ["#8c2f2f", "#3a5a40", "#365169", "#d4a03a", "#9c6239"];
-    let bx = sx + 10;
-    let idx = 0;
+    let bx = sx + 10, idx = 0;
     while (bx + 12 < sx + p.w - 10) {
       ctx.fillStyle = bookColors[idx % bookColors.length];
       ctx.fillRect(bx, p.y + 9, 9, p.h - 14);
-      bx += 14;
-      idx++;
+      bx += 14; idx++;
     }
   });
 }
@@ -946,44 +826,27 @@ function drawPuzzles(now) {
   const puzzleImg = loadedImages.puzzle;
   const hasPuzzleImg = puzzleImg && puzzleImg.complete && puzzleImg.naturalWidth > 0;
   const t = (now || 0) * 0.004;
-
   puzzles.forEach((pz) => {
     if (pz.collected) return;
     const sx = pz.x - cameraX;
     if (sx < -60 || sx > width + 60) return;
-    const bob = Math.sin(t + pz.bobOffset) * 6;
-    const sy = pz.y + bob;
-
-    // Yumuşak altın hale
+    const sy = pz.y + Math.sin(t + pz.bobOffset) * 6;
     ctx.save();
     ctx.fillStyle = "rgba(232, 180, 70, 0.28)";
     ctx.beginPath();
     ctx.arc(sx, sy, 26, 0, Math.PI * 2);
     ctx.fill();
-
     if (hasPuzzleImg) {
       ctx.drawImage(puzzleImg, sx - 22, sy - 22, 44, 44);
     } else {
-      // Vektör altın puzzle parçası
       ctx.fillStyle = "#e8b446";
       ctx.strokeStyle = "#8a5c17";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.roundRect(sx - 15, sy - 15, 30, 30, 6);
-      ctx.fill();
-      ctx.stroke();
-
-      // Üst & sağ çıkıntı
-      ctx.beginPath();
-      ctx.arc(sx, sy - 15, 6, Math.PI, 0);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(sx + 15, sy, 6, -Math.PI / 2, Math.PI / 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // İç ikon
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(sx, sy - 15, 6, Math.PI, 0); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(sx + 15, sy, 6, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#fff8e6";
       ctx.font = "bold 14px sans-serif";
       ctx.textAlign = "center";
@@ -997,54 +860,70 @@ function drawPuzzles(now) {
 function drawObstacles() {
   const obsImg = loadedImages.hangingObstacle;
   const hasObsImg = obsImg && obsImg.complete && obsImg.naturalWidth > 0;
-
   obstacles.forEach((o) => {
     const sx = o.x - cameraX;
     if (sx + o.w < -60 || sx > width + 60) return;
-
-    if (hasObsImg) {
-      ctx.drawImage(obsImg, sx, o.y, o.w, o.h);
-      return;
-    }
-
-    // Tavandan sarkan kitaplık engeli (alttan sadece eğilerek geçilecek boşluk kalır)
+    if (hasObsImg) { ctx.drawImage(obsImg, sx, o.y, o.w, o.h); return; }
     ctx.save();
-    // Askı ipleri / demirleri
-    ctx.fillStyle = "#4a3525";
-    ctx.fillRect(sx + 16, o.y, 4, Math.max(0, o.h - 140));
-    ctx.fillRect(sx + o.w - 20, o.y, 4, Math.max(0, o.h - 140));
+    // Askı ipleri / zincirler
+    ctx.fillStyle = "#5c4028";
+    ctx.fillRect(sx + 16, o.y, 4, Math.max(0, o.h - 138));
+    ctx.fillRect(sx + o.w - 20, o.y, 4, Math.max(0, o.h - 138));
 
-    // Alt kısımdaki ahşap sarkan kitaplık gövdesi
-    const boxH = Math.min(180, o.h);
-    const boxY = o.h - boxH;
-    const grad = ctx.createLinearGradient(sx, boxY, sx + o.w, boxY);
-    grad.addColorStop(0, "#7a4a26");
-    grad.addColorStop(1, "#5c351a");
-    ctx.fillStyle = grad;
-    ctx.strokeStyle = "#3a2110";
+    // Asılı ahşap çerçeveli kara tahta (sınıf panosu)
+    const boardH = Math.min(138, o.h);
+    const boardY = o.h - boardH;
+
+    // Hafif gölge
+    ctx.fillStyle = "rgba(43, 33, 26, 0.25)";
+    ctx.beginPath();
+    ctx.roundRect(sx + 4, boardY + 6, o.w, boardH, 8);
+    ctx.fill();
+
+    // Ahşap dış çerçeve
+    ctx.fillStyle = "#8a5a32";
+    ctx.strokeStyle = "#4d2f1a";
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(sx, boxY, o.w, boxH, 8);
+    ctx.roundRect(sx, boardY, o.w, boardH, 8);
     ctx.fill();
     ctx.stroke();
 
-    // Raflar ve kitaplar
-    const shelfCount = 3;
-    const rowH = (boxH - 18) / shelfCount;
-    const colors = ["#9e3528", "#3f6348", "#34516b", "#d4a03a"];
-    for (let r = 0; r < shelfCount; r++) {
-      const ry = boxY + 10 + r * rowH;
-      ctx.fillStyle = "#3f2412";
-      ctx.fillRect(sx + 8, ry + rowH - 6, o.w - 16, 5);
-      for (let bx = sx + 12; bx < sx + o.w - 20; bx += 14) {
-        ctx.fillStyle = colors[(r + Math.floor(bx)) % colors.length];
-        ctx.fillRect(bx, ry + 6, 10, rowH - 12);
-      }
-    }
+    // Koyu yeşil kara tahta yüzeyi
+    const grad = ctx.createLinearGradient(sx + 8, boardY + 8, sx + o.w - 8, boardY + boardH - 8);
+    grad.addColorStop(0, "#2f5241");
+    grad.addColorStop(1, "#223d30");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(sx + 8, boardY + 8, o.w - 16, boardH - 16, 4);
+    ctx.fill();
 
-    // Alt kenarda ince uyarı çizgisi
-    ctx.fillStyle = "#d9a441";
-    ctx.fillRect(sx + 4, o.h - 6, o.w - 8, 4);
+    // Tebeşirle yazılmış sınıf detayları
+    ctx.fillStyle = "rgba(255, 252, 240, 0.85)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 16px 'Playfair Display', Georgia, serif";
+    ctx.fillText("ABC • 123", sx + o.w / 2, boardY + boardH * 0.36);
+
+    ctx.strokeStyle = "rgba(255, 252, 240, 0.4)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(sx + 20, boardY + boardH * 0.56);
+    ctx.lineTo(sx + o.w - 20, boardY + boardH * 0.56);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f2cf7e";
+    ctx.font = "600 13px Inter, sans-serif";
+    ctx.fillText("★  2 + 2 = 4  ★", sx + o.w / 2, boardY + boardH * 0.72);
+
+    // Alt kenar tebeşir rafı ve küçük tebeşir detayı
+    ctx.fillStyle = "#6e4522";
+    ctx.fillRect(sx - 2, o.h - 8, o.w + 4, 8);
+    ctx.fillStyle = "#f7f3e8";
+    ctx.fillRect(sx + 16, o.h - 11, 14, 3);
+    ctx.fillStyle = "#e8c476";
+    ctx.fillRect(sx + o.w - 30, o.h - 11, 12, 3);
+
     ctx.restore();
   });
 }
@@ -1053,133 +932,158 @@ function drawTeacherCharacter() {
   const theme = CHARACTER_THEMES[selectedCharIndex] || CHARACTER_THEMES[0];
   const runImg = loadedImages.characterRun;
   const jumpImg = loadedImages.characterJump;
-  const px = player.x;
-  const py = player.y;
-  const pw = player.w;
-  const ph = player.h;
+  const px = player.x, py = player.y, pw = player.w, ph = player.h;
+  const cx = px + pw / 2;
 
   ctx.save();
-  if (bumpFlash > 0 && Math.floor(bumpFlash * 20) % 2 === 0) {
-    ctx.globalAlpha = 0.65;
+  if (bumpFlash > 0 && Math.floor(bumpFlash * 20) % 2 === 0) ctx.globalAlpha = 0.65;
+
+  // Engelde beklerken oyun donmuş gibi durmasın: sürekli hafif sarsılma/yaylanma döngüsü
+  if (isBlockedOnObstacle && !player.ducking) {
+    const idleLoop = Math.sin(performance.now() * 0.011);
+    const swayX = idleLoop * 2.5;
+    const bobY = Math.abs(Math.sin(performance.now() * 0.011)) * 2.2;
+    ctx.translate(swayX, bobY);
   }
 
-  // Custom sprite varsa kullan
+  // Zıplama sırasında hafif eğilme (tilt)
+  if (!player.grounded) {
+    ctx.translate(cx, py + ph / 2);
+    ctx.rotate(Math.max(-0.18, Math.min(0.18, player.vy * 0.00022)));
+    ctx.translate(-cx, -(py + ph / 2));
+  }
+
   const activeImg = !player.grounded && jumpImg && jumpImg.complete && jumpImg.naturalWidth > 0
     ? jumpImg
     : (runImg && runImg.complete && runImg.naturalWidth > 0 ? runImg : null);
   if (activeImg) {
-    ctx.drawImage(activeImg, px - 6, py - 4, pw + 12, ph + 4);
+    if (player.ducking) {
+      ctx.translate(cx, py + ph);
+      ctx.rotate(-0.42);
+      ctx.drawImage(activeImg, -pw / 2 - 6, -ph - 4, pw + 12, ph + 4);
+    } else {
+      ctx.drawImage(activeImg, px - 6, py - 4, pw + 12, ph + 4);
+    }
     ctx.restore();
     return;
   }
 
-  const cx = px + pw / 2;
-  const swing = player.grounded ? Math.sin(runCycle * 10) * 9 : 6;
-
-  // Zemin gölgesi
+  // Zemin gölgesi (kayarken biraz daha geniş)
   ctx.fillStyle = "rgba(43, 33, 26, 0.25)";
   ctx.beginPath();
-  ctx.ellipse(cx, Math.min(floorY + 2, py + ph + 2), 18, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, Math.min(floorY + 2, py + ph + 2), player.ducking ? 26 : 18, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Bacaklar
-  ctx.strokeStyle = theme.pants;
-  ctx.lineWidth = 7;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(cx - 5, py + ph - 18);
-  ctx.lineTo(cx - 5 + swing, py + ph - 3);
-  ctx.moveTo(cx + 5, py + ph - 18);
-  ctx.lineTo(cx + 5 - swing, py + ph - 3);
-  ctx.stroke();
+  if (player.ducking) {
+    // GERÇEKÇİ KAYARAK EĞİLME (SLIDE) ANİMASYONU
+    const slideBob = Math.sin(performance.now() * 0.02) * 1.5;
+    ctx.translate(cx, py + ph - 4 + slideBob);
 
-  // Gövde (hırka / önlük / ceket)
-  const torsoH = player.ducking ? 20 : 28;
-  const torsoY = py + ph - 18 - torsoH;
-  ctx.fillStyle = theme.top;
-  ctx.strokeStyle = theme.topDark;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(cx - 14, torsoY, 28, torsoH + 4, 8);
-  ctx.fill();
-  ctx.stroke();
-
-  // Atkı / yaka
-  ctx.fillStyle = theme.scarf;
-  ctx.beginPath();
-  ctx.roundRect(cx - 13, torsoY - 2, 26, 7, 4);
-  ctx.fill();
-
-  // Kafa
-  const headR = 13;
-  const headY = torsoY - headR + 2;
-  if (customFaceImg && customFaceImg.complete && customFaceImg.naturalWidth > 0) {
-    // Kullanıcının galeriden seçtiği yüzü yuvarlak maske içinde çiz
-    const faceR = 16;
-    ctx.save();
+    // İleri uzatılmış bacaklar (kayma pozu)
+    ctx.strokeStyle = theme.pants;
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.arc(cx, headY - 1, faceR, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.clip();
-    const imgSize = Math.min(customFaceImg.naturalWidth, customFaceImg.naturalHeight);
-    const sx = (customFaceImg.naturalWidth - imgSize) / 2;
-    const sy = (customFaceImg.naturalHeight - imgSize) / 2;
-    ctx.drawImage(
-      customFaceImg,
-      sx, sy, imgSize, imgSize,
-      cx - faceR, (headY - 1) - faceR, faceR * 2, faceR * 2
-    );
-    ctx.restore();
+    ctx.moveTo(-6, -8);
+    ctx.lineTo(22, -2);
+    ctx.moveTo(-10, -4);
+    ctx.lineTo(14, 0);
+    ctx.stroke();
 
+    // Geriye yaslanmış gövde
+    ctx.save();
+    ctx.rotate(-0.85);
+    ctx.fillStyle = theme.top;
     ctx.strokeStyle = theme.topDark;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(cx, headY - 1, faceR, 0, Math.PI * 2);
-    ctx.stroke();
-  } else {
-    ctx.fillStyle = "#f2cfb1";
-    ctx.strokeStyle = "#b08463";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(cx, headY, headR, 0, Math.PI * 2);
+    ctx.roundRect(-14, -34, 28, 28, 8);
     ctx.fill();
     ctx.stroke();
 
-    // Saç
-    ctx.fillStyle = theme.hair;
+    // Atkı / yaka (kayarken geriye dalgalanır)
+    ctx.fillStyle = theme.scarf;
     ctx.beginPath();
-    ctx.arc(cx - 1, headY - 3, headR, Math.PI * 0.9, Math.PI * 2.1);
+    ctx.roundRect(-13, -36, 26, 7, 4);
     ctx.fill();
 
-    // Göz
-    ctx.fillStyle = "#2b211a";
-    ctx.beginPath();
-    ctx.arc(cx + 6, headY - 1, 2, 0, Math.PI * 2);
-    ctx.fill();
+    // Kafa
+    const headR = 13, headY = -47;
+    if (customFaceImg && customFaceImg.complete && customFaceImg.naturalWidth > 0) {
+      const faceR = 16;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0, headY - 1, faceR, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+      const imgSize = Math.min(customFaceImg.naturalWidth, customFaceImg.naturalHeight);
+      ctx.drawImage(
+        customFaceImg,
+        (customFaceImg.naturalWidth - imgSize) / 2,
+        (customFaceImg.naturalHeight - imgSize) / 2,
+        imgSize, imgSize,
+        -faceR, (headY - 1) - faceR, faceR * 2, faceR * 2
+      );
+      ctx.restore();
+      ctx.strokeStyle = theme.topDark; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, headY - 1, faceR, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      ctx.fillStyle = "#f2cfb1"; ctx.strokeStyle = "#b08463"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, headY, headR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = theme.hair;
+      ctx.beginPath(); ctx.arc(-1, headY - 3, headR, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+      ctx.fillStyle = "#2b211a";
+      ctx.beginPath(); ctx.arc(6, headY - 1, 2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Çanta / kitap
+    ctx.fillStyle = theme.bag;
+    ctx.fillRect(9, -26, 9, 12);
+    ctx.restore();
+
+    ctx.restore();
+    return;
   }
 
-  // Küçük el çantası / kitap
+  const swing = player.grounded ? Math.sin(runCycle * 10) * 9 : 6;
+
+  ctx.strokeStyle = theme.pants; ctx.lineWidth = 7; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx - 5, py + ph - 18); ctx.lineTo(cx - 5 + swing, py + ph - 3);
+  ctx.moveTo(cx + 5, py + ph - 18); ctx.lineTo(cx + 5 - swing, py + ph - 3);
+  ctx.stroke();
+
+  const torsoH = 28;
+  const torsoY = py + ph - 18 - torsoH;
+  ctx.fillStyle = theme.top; ctx.strokeStyle = theme.topDark; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(cx - 14, torsoY, 28, torsoH + 4, 8); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = theme.scarf;
+  ctx.beginPath(); ctx.roundRect(cx - 13, torsoY - 2, 26, 7, 4); ctx.fill();
+
+  const headR = 13, headY = torsoY - headR + 2;
+  if (customFaceImg && customFaceImg.complete && customFaceImg.naturalWidth > 0) {
+    const faceR = 16;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, headY - 1, faceR, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+    const imgSize = Math.min(customFaceImg.naturalWidth, customFaceImg.naturalHeight);
+    ctx.drawImage(
+      customFaceImg,
+      (customFaceImg.naturalWidth - imgSize) / 2,
+      (customFaceImg.naturalHeight - imgSize) / 2,
+      imgSize, imgSize,
+      cx - faceR, (headY - 1) - faceR, faceR * 2, faceR * 2
+    );
+    ctx.restore();
+    ctx.strokeStyle = theme.topDark; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, headY - 1, faceR, 0, Math.PI * 2); ctx.stroke();
+  } else {
+    ctx.fillStyle = "#f2cfb1"; ctx.strokeStyle = "#b08463"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, headY, headR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = theme.hair;
+    ctx.beginPath(); ctx.arc(cx - 1, headY - 3, headR, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+    ctx.fillStyle = "#2b211a";
+    ctx.beginPath(); ctx.arc(cx + 6, headY - 1, 2, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.fillStyle = theme.bag;
   ctx.fillRect(cx + 9, torsoY + 8, 9, 12);
-
-  ctx.restore();
-}
-
-function drawAssemblyOverlay() {
-  const progress = Math.min(1, assemblyTimer / 1.1);
-  ctx.fillStyle = `rgba(43, 33, 26, ${0.45 * progress})`;
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.save();
-  ctx.translate(width / 2, height / 2);
-  ctx.scale(0.6 + progress * 0.4, 0.6 + progress * 0.4);
-  ctx.font = "64px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("🧩✨", 0, -10);
-  ctx.fillStyle = "#fbf3e2";
-  ctx.font = "700 22px Playfair Display, serif";
-  ctx.fillText("Sınıf Tamamlandı!", 0, 48);
   ctx.restore();
 }
 
@@ -1194,11 +1098,24 @@ function drawParticles() {
   ctx.globalAlpha = 1;
 }
 
+function drawFloatingTexts() {
+  ctx.save();
+  ctx.font = "bold 16px Inter, sans-serif";
+  ctx.textAlign = "center";
+  floatingTexts.forEach((ft) => {
+    ctx.globalAlpha = Math.max(0, ft.life);
+    ctx.fillStyle = "#3a2312";
+    ctx.fillText(ft.text, ft.x - cameraX + 1, ft.y + 1);
+    ctx.fillStyle = "#f7c948";
+    ctx.fillText(ft.text, ft.x - cameraX, ft.y);
+  });
+  ctx.restore();
+}
+
 function spawnDust(x, y, color = "#d8c29e", count = 5) {
   for (let i = 0; i < count; i++) {
     particles.push({
-      x,
-      y,
+      x, y,
       vx: -40 - Math.random() * 60,
       vy: -20 - Math.random() * 45,
       size: 2.5 + Math.random() * 3.5,
@@ -1208,23 +1125,20 @@ function spawnDust(x, y, color = "#d8c29e", count = 5) {
   }
 }
 
-/* ============================================================================
- * 8. GÜNCELLEME & OYUN DÖNGÜSÜ
- * ============================================================================ */
+function drawAssemblyOverlay() {
+  const progress = Math.min(1, assemblyTimer / 1.1);
+  ctx.fillStyle = `rgba(43, 33, 26, ${0.45 * progress})`;
+  ctx.fillRect(0, 0, width, height);
+}
+
 function update(dt) {
   if (state === GAME_STATE.DOOR_INTRO) {
     doorIntroTimer += dt;
     runCycle += dt * 1.15;
-
-    // Kapı sabit durur; karakter kapıya doğru yürür ve içine girince oyun başlar
     const doorW = 104;
     const targetDoorX = bgBounds.drawX + bgBounds.drawW * 0.58;
-    if (doorIntroTimer > 0.25) {
-      player.x += 235 * dt;
-    }
-
+    if (doorIntroTimer > 0.25) player.x += 235 * dt;
     if (player.x >= targetDoorX + doorW * 0.35) {
-      // Oyun başlarken karakteri tekrar konforlu başlangıç hizasına al
       player.x = Math.max(bgBounds.drawX + 90, Math.min(180, width * 0.22));
       levelBannerTimer = 3.2;
       state = GAME_STATE.PLAYING;
@@ -1244,27 +1158,67 @@ function update(dt) {
   if (state !== GAME_STATE.PLAYING) return;
 
   if (levelBannerTimer > 0) levelBannerTimer -= dt;
-  runCycle += dt * (player.vx / 260);
+  if (shakeTimer > 0) shakeTimer -= dt;
+  if (bumpCooldownTimer > 0) bumpCooldownTimer -= dt;
   if (player.invulnTimer > 0) player.invulnTimer -= dt;
   if (bumpFlash > 0) bumpFlash -= dt;
   if (jumpBufferTimer > 0) jumpBufferTimer -= dt;
+  if (player.slideTimer > 0) player.slideTimer -= dt;
 
-  // Yatay koşu
-  cameraX += player.vx * dt;
+  // Basılı tuttuğun kadar + kısa bırakmalarda akıcı devam eden kayma; hâlâ engelin altındaysa çıkana kadar güvenli eğilme
+  const curWorldX = cameraX + player.x;
+  const underObstacle = obstacles.some((o) => {
+    const overlapsX = curWorldX + player.w > o.x + 8 && curWorldX < o.x + o.w - 8;
+    const wouldHitIfStanding = (player.y + player.h - player.standH) < o.h - 4;
+    return overlapsX && wouldHitIfStanding;
+  });
+  player.ducking = player.duckHeld || player.slideTimer > 0 || underObstacle;
 
-  // Eğilme boyu
+  // Eğilme boyu (çarpışma kontrolünden önce güncellenmeli ki eğildiği an geçebilsin)
   const targetH = player.ducking ? player.duckH : player.standH;
   if (player.h !== targetH) {
     player.y += player.h - targetH;
     player.h = targetH;
   }
 
-  // Coyote time ve zıplama tamponu (daha akıcı oyun hissi)
-  if (player.grounded) {
-    player.coyoteTimer = 0.11;
-  } else if (player.coyoteTimer > 0) {
-    player.coyoteTimer -= dt;
+  // Yatay koşu ve engelde gerçekçi durma / yavaş geri sekme kontrolü
+  let nextCameraX = cameraX + player.vx * dt;
+  let blockedByObstacle = false;
+  const nextWorldPlayerX = nextCameraX + player.x;
+
+  obstacles.forEach((o) => {
+    const overlapsY = player.y + player.h > o.y + 6 && player.y < o.y + o.h - 4;
+    const overlapsX = nextWorldPlayerX + player.w > o.x + 8 && nextWorldPlayerX < o.x + o.w - 8;
+    if (overlapsX && overlapsY) {
+      blockedByObstacle = true;
+      const stopX = o.x + 8 - player.w - player.x;
+      if (bumpCooldownTimer <= 0) {
+        // Sakin ve gerçekçi aralıklarla geri sekme
+        nextCameraX = stopX - 14;
+        bumpCooldownTimer = 0.45;
+        bumpFlash = 0.22;
+        shakeTimer = 0.14;
+        playTone(190, 0.12, "sawtooth", 0.05, 130);
+        spawnDust(o.x + 8, player.y + player.h / 2, "#b5553b", 6);
+      } else {
+        nextCameraX = Math.min(nextCameraX, stopX);
+      }
+    }
+  });
+
+  isBlockedOnObstacle = blockedByObstacle;
+  if (blockedByObstacle) {
+    cameraX = nextCameraX;
+    // Engelde beklerken koşma animasyonunu yavaşlat
+    runCycle += dt * 0.25;
+  } else {
+    cameraX = nextCameraX;
+    runCycle += dt * (player.vx / 260);
   }
+
+  if (player.grounded) player.coyoteTimer = 0.11;
+  else if (player.coyoteTimer > 0) player.coyoteTimer -= dt;
+
   if (jumpBufferTimer > 0 && player.coyoteTimer > 0) {
     player.vy = player.jumpForce;
     player.grounded = false;
@@ -1274,7 +1228,6 @@ function update(dt) {
     spawnDust(cameraX + player.x + player.w / 2, player.y + player.h - 2, "#e4cfa3", 6);
   }
 
-  // Yerçekimi ve platform çarpışması
   const prevBottom = player.y + player.h;
   player.vy += player.gravity * dt;
   player.y += player.vy * dt;
@@ -1301,7 +1254,6 @@ function update(dt) {
     player.grounded = true;
   }
 
-  // Puzzle toplama ve kaçırılan parçayı ileride tekrar çıkarma
   let respawnX = Math.max(worldPlayerX + width + 180, ...platforms.map((p) => p.x + 560));
   puzzles.forEach((pz) => {
     if (pz.collected) return;
@@ -1313,16 +1265,10 @@ function update(dt) {
       updateHud();
       playTone(540, 0.14, "triangle", 0.09, 780);
       spawnDust(pz.x, pz.y, "#f2c14e", 10);
+      floatingTexts.push({ x: pz.x, y: pz.y - 16, text: "+1 🧩", life: 1.0 });
     } else if (pz.x < cameraX - 120) {
-      // Kaçırılan parça oyuncunun ilerisinde yeni bir platformla tekrar belirir
-      const platW = 190;
-      const platY = floorY - (pz.id % 2 === 0 ? 115 : 145);
-      platforms.push({
-        x: respawnX,
-        y: platY,
-        w: platW,
-        h: 28
-      });
+      const platW = 190, platY = floorY - (pz.id % 2 === 0 ? 115 : 145);
+      platforms.push({ x: respawnX, y: platY, w: platW, h: 28 });
       pz.x = respawnX + platW / 2;
       pz.y = platY - 46;
       respawnX += 560;
@@ -1332,24 +1278,6 @@ function update(dt) {
 
   if (missedWarningTimer > 0) missedWarningTimer -= dt;
 
-  // Engel (yumuşak çarpışma, oyun bitmez)
-  obstacles.forEach((o) => {
-    if (o.hit) return;
-    if (
-      worldPlayerX + player.w > o.x + 8 &&
-      worldPlayerX < o.x + o.w - 8 &&
-      player.y + player.h > o.y + 6 &&
-      player.y < o.y + o.h - 6
-    ) {
-      o.hit = true;
-      player.invulnTimer = 0.9;
-      bumpFlash = 0.25;
-      playTone(190, 0.14, "sawtooth", 0.05, 130);
-      spawnDust(worldPlayerX + player.w / 2, player.y + player.h / 2, "#b5553b", 6);
-    }
-  });
-
-  // Parçacık güncelleme
   for (let i = particles.length - 1; i >= 0; i--) {
     const pt = particles[i];
     pt.x += pt.vx * dt;
@@ -1358,7 +1286,13 @@ function update(dt) {
     if (pt.life <= 0) particles.splice(i, 1);
   }
 
-  // Sınıf sonu: SADECE gereken tüm puzzle parçaları toplandıysa geçilir
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts[i];
+    ft.y -= 36 * dt;
+    ft.life -= dt;
+    if (ft.life <= 0) floatingTexts.splice(i, 1);
+  }
+
   if (collectedCount >= requiredCount) {
     updateHud();
     state = GAME_STATE.ASSEMBLING;
@@ -1368,6 +1302,12 @@ function update(dt) {
 }
 
 function render(now) {
+  ctx.save();
+  if (shakeTimer > 0) {
+    const sx = (Math.random() - 0.5) * 6;
+    const sy = (Math.random() - 0.5) * 4;
+    ctx.translate(sx, sy);
+  }
   drawBackground();
   if (state === GAME_STATE.DOOR_INTRO) {
     drawFloorAndCarpet();
@@ -1380,6 +1320,7 @@ function render(now) {
     drawObstacles();
     drawParticles();
     drawTeacherCharacter();
+    drawFloatingTexts();
     drawLevelBanner();
   }
   if (missedWarningTimer > 0 && state === GAME_STATE.PLAYING) {
@@ -1401,6 +1342,7 @@ function render(now) {
   if (state === GAME_STATE.ASSEMBLING) {
     drawAssemblyOverlay();
   }
+  ctx.restore();
 }
 
 function loop(now) {
@@ -1412,9 +1354,75 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-/* ============================================================================
- * 9. MODALLER & KONTROLLER
- * ============================================================================ */
+function buildJigsawPath(r, c, rows, cols, tab) {
+  const x0 = c / cols;
+  const x1 = (c + 1) / cols;
+  const y0 = r / rows;
+  const y1 = (r + 1) / rows;
+  const w = x1 - x0;
+  const h = y1 - y0;
+  const tx = tab;
+  const ty = tab;
+
+  // Komşu kenarlar birbirini tam tamamlar: +1 dışa çıkıntı, -1 içe girinti
+  const topDir = r === 0 ? 0 : (((r - 1) + c) % 2 === 0 ? -1 : 1);
+  const bottomDir = r === rows - 1 ? 0 : ((r + c) % 2 === 0 ? 1 : -1);
+  const rightDir = c === cols - 1 ? 0 : ((r + c) % 2 === 0 ? 1 : -1);
+  const leftDir = c === 0 ? 0 : ((r + (c - 1)) % 2 === 0 ? -1 : 1);
+
+  let d = `M ${x0} ${y0}`;
+
+  // Üst kenar (x0 -> x1)
+  if (topDir === 0) {
+    d += ` L ${x1} ${y0}`;
+  } else {
+    const mx = (x0 + x1) / 2;
+    const s = -topDir * ty;
+    d += ` L ${mx - w * 0.14} ${y0}`;
+    d += ` C ${mx - w * 0.14} ${y0 + s * 0.6}, ${mx - w * 0.22} ${y0 + s}, ${mx} ${y0 + s}`;
+    d += ` C ${mx + w * 0.22} ${y0 + s}, ${mx + w * 0.14} ${y0 + s * 0.6}, ${mx + w * 0.14} ${y0}`;
+    d += ` L ${x1} ${y0}`;
+  }
+
+  // Sağ kenar (y0 -> y1)
+  if (rightDir === 0) {
+    d += ` L ${x1} ${y1}`;
+  } else {
+    const my = (y0 + y1) / 2;
+    const s = rightDir * tx;
+    d += ` L ${x1} ${my - h * 0.14}`;
+    d += ` C ${x1 + s * 0.6} ${my - h * 0.14}, ${x1 + s} ${my - h * 0.22}, ${x1 + s} ${my}`;
+    d += ` C ${x1 + s} ${my + h * 0.22}, ${x1 + s * 0.6} ${my + h * 0.14}, ${x1} ${my + h * 0.14}`;
+    d += ` L ${x1} ${y1}`;
+  }
+
+  // Alt kenar (x1 -> x0)
+  if (bottomDir === 0) {
+    d += ` L ${x0} ${y1}`;
+  } else {
+    const mx = (x0 + x1) / 2;
+    const s = bottomDir * ty;
+    d += ` L ${mx + w * 0.14} ${y1}`;
+    d += ` C ${mx + w * 0.14} ${y1 + s * 0.6}, ${mx + w * 0.22} ${y1 + s}, ${mx} ${y1 + s}`;
+    d += ` C ${mx - w * 0.22} ${y1 + s}, ${mx - w * 0.14} ${y1 + s * 0.6}, ${mx - w * 0.14} ${y1}`;
+    d += ` L ${x0} ${y1}`;
+  }
+
+  // Sol kenar (y1 -> y0)
+  if (leftDir === 0) {
+    d += ` L ${x0} ${y0}`;
+  } else {
+    const my = (y0 + y1) / 2;
+    const s = -leftDir * tx;
+    d += ` L ${x0} ${my + h * 0.14}`;
+    d += ` C ${x0 + s * 0.6} ${my + h * 0.14}, ${x0 + s} ${my + h * 0.22}, ${x0 + s} ${my}`;
+    d += ` C ${x0 + s} ${my - h * 0.22}, ${x0 + s * 0.6} ${my - h * 0.14}, ${x0} ${my - h * 0.14}`;
+    d += ` L ${x0} ${y0}`;
+  }
+
+  return d + " Z";
+}
+
 function openLevelModal() {
   const data = CV_DATA[currentLevelIndex];
   document.getElementById("modalIcon").textContent = data.icon;
@@ -1422,25 +1430,76 @@ function openLevelModal() {
   const badge = document.getElementById("modalPuzzleBadge");
   if (badge) badge.textContent = `${collectedCount} / ${requiredCount}`;
 
-  const body = document.getElementById("modalBody");
-  body.innerHTML = `
-    <p class="text-[#6b5338] italic mb-2">${data.subtitle}</p>
-    ${data.items
-      .map(
-        (it) => `
-      <div class="bg-[#fff9eb]/80 border border-[#d6c29f] rounded p-3">
-        <div class="text-xs font-bold text-[#7a3c28] mb-0.5">${it.label}</div>
-        <div class="text-xs sm:text-sm text-[#3a2b20] leading-relaxed">${it.value}</div>
-      </div>`
-      )
-      .join("")}
+  const innerHtml = `
+    <div class="p-4 space-y-2.5">
+      <p class="text-[#6b5338] italic text-xs sm:text-sm">${data.subtitle}</p>
+      <div class="space-y-2">
+        ${data.items.map(it => `
+          <div class="bg-[#fff9eb] border-l-2 border-[#9c7a49] pl-3 py-1">
+            <div class="text-xs font-bold text-[#7a3c28]">${it.label}</div>
+            <div class="text-xs sm:text-sm text-[#3a2b20] leading-relaxed">${it.value}</div>
+          </div>`).join("")}
+      </div>
+    </div>
   `;
 
-  const nextBtn = document.getElementById("nextLevelBtn");
-  nextBtn.textContent =
-    currentLevelIndex < CV_DATA.length - 1
-      ? "Sonraki Sınıfa Geç →"
-      : "Tüm CV Dosyasını Aç →";
+  const pieceCount = requiredCount;
+  const cols = pieceCount === 6 ? 3 : 2;
+  const rows = 2;
+  const uid = "puz_" + Date.now();
+  const stageId = uid + "_stage";
+  const tabSize = 0.065;
+  let defsHtml = "";
+  let piecesHtml = "";
+  let idx = 0;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const clipId = `${uid}_c_${r}_${c}`;
+      const pathD = buildJigsawPath(r, c, rows, cols, tabSize);
+      defsHtml += `<clipPath id="${clipId}" clipPathUnits="objectBoundingBox"><path d="${pathD}"/></clipPath>`;
+
+      const tx = (c - (cols - 1) / 2) * 65;
+      const ty = (r - (rows - 1) / 2) * 48;
+      const rot = (idx % 2 === 0 ? -1 : 1) * 4;
+      const delay = (idx * 0.09).toFixed(2);
+
+      piecesHtml += `
+        <div class="puzzle-piece-layer" style="--tx: ${tx}px; --ty: ${ty}px; --rot: ${rot}deg; animation-delay: ${delay}s;">
+          <div class="puzzle-piece-content" style="clip-path: url(#${clipId}); -webkit-clip-path: url(#${clipId});">
+            ${innerHtml}
+          </div>
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1 1" preserveAspectRatio="none">
+            <path d="${pathD}" fill="none" stroke="rgba(156,122,73,0.75)" stroke-width="0.008" />
+          </svg>
+        </div>
+      `;
+      idx++;
+    }
+  }
+
+  const modalBodyEl = document.getElementById("modalBody");
+  modalBodyEl.style.overflow = "visible";
+  modalBodyEl.innerHTML = `
+    <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+      <defs>${defsHtml}</defs>
+    </svg>
+    <div id="${stageId}" class="puzzle-assembly-stage">
+      <div class="puzzle-measure">${innerHtml}</div>
+      ${piecesHtml}
+      <div class="puzzle-final-content">${innerHtml}</div>
+    </div>
+  `;
+
+  const totalAnimMs = Math.round((pieceCount * 0.09 + 1.05) * 1000) + 120;
+  setTimeout(() => {
+    const stage = document.getElementById(stageId);
+    if (stage) stage.classList.add("merged");
+    modalBodyEl.style.overflowY = "auto";
+  }, totalAnimMs);
+
+  document.getElementById("nextLevelBtn").textContent =
+    currentLevelIndex < CV_DATA.length - 1 ? "Sonraki Sınıfa Geç →" : "Tüm CV Dosyasını Aç →";
   document.getElementById("levelModal").classList.remove("hidden");
 }
 
@@ -1451,32 +1510,22 @@ function openFinalCvModal() {
   document.getElementById("mobileControls").classList.add("hidden");
   document.getElementById("curtainLeft").classList.add("open");
   document.getElementById("curtainRight").classList.add("open");
-
   document.getElementById("finalCvName").textContent = "Hatice Nur Develi";
   document.getElementById("finalCvRole").textContent = "Sınıf Öğretmenliği | Ege Üniversitesi — İzmir, Türkiye";
-
-  const grid = document.getElementById("finalCvGrid");
-  grid.innerHTML = CV_DATA.map(
-    (sec) => `
+  document.getElementById("finalCvGrid").innerHTML = CV_DATA.map(sec => `
     <div class="bg-[#fff9eb]/85 border border-[#c9b086] rounded p-4">
       <div class="flex items-center gap-2 border-b border-[#dfd2bc] pb-2 mb-3">
         <span class="text-lg">${sec.icon}</span>
         <h3 class="font-serif-title font-bold text-base text-[#332316]">${sec.shortLabel}</h3>
       </div>
       <div class="space-y-2">
-        ${sec.items
-          .map(
-            (it) => `
+        ${sec.items.map(it => `
           <div>
             <div class="text-[11px] font-bold text-[#7a3c28]">${it.label}</div>
             <div class="text-xs text-[#3f2f22] leading-relaxed">${it.value}</div>
-          </div>`
-          )
-          .join("")}
+          </div>`).join("")}
       </div>
-    </div>`
-  ).join("");
-
+    </div>`).join("");
   document.getElementById("finalCvModal").classList.remove("hidden");
 }
 
@@ -1493,24 +1542,23 @@ function triggerJump() {
   }
 }
 
-// Değişken zıplama yüksekliği (tuş erken bırakılırsa alçak zıplar)
 function cutJump() {
-  if (player.vy < -220) {
-    player.vy *= 0.55;
-  }
+  if (player.vy < -220) player.vy *= 0.55;
 }
 
-// Havada eğilme / aşağı basılırsa hızlı iniş (fast-fall)
 function setDuckState(active) {
-  player.ducking = active;
+  player.duckHeld = active;
+  if (active) {
+    player.slideTimer = 0.24;
+    player.ducking = true;
+    if (!player.grounded && player.vy < 480) {
+      player.vy = Math.max(player.vy + 260, 480);
+    }
+  }
   const duckEl = document.getElementById("duckBtn");
   if (duckEl) duckEl.classList.toggle("pressed", active);
-  if (active && !player.grounded && player.vy < 480) {
-    player.vy = Math.max(player.vy + 260, 480);
-  }
 }
 
-// Klavye kontrolleri (key-repeat korumalı)
 window.addEventListener("keydown", (e) => {
   if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
     e.preventDefault();
@@ -1522,15 +1570,10 @@ window.addEventListener("keydown", (e) => {
   }
 });
 window.addEventListener("keyup", (e) => {
-  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
-    cutJump();
-  }
-  if (e.code === "ArrowDown" || e.code === "KeyS") {
-    setDuckState(false);
-  }
+  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") cutJump();
+  if (e.code === "ArrowDown" || e.code === "KeyS") setDuckState(false);
 });
 
-// Dokunmatik / fare ile zıplama, kaydırma (swipe) ve eğilme
 let touchStartY = null;
 canvas.addEventListener("pointerdown", (e) => {
   if (state !== GAME_STATE.PLAYING) return;
@@ -1540,11 +1583,8 @@ canvas.addEventListener("pointerdown", (e) => {
 canvas.addEventListener("pointermove", (e) => {
   if (state !== GAME_STATE.PLAYING || touchStartY === null) return;
   const dy = e.clientY - touchStartY;
-  if (dy > 38) {
-    setDuckState(true);
-  } else if (dy < -24 && player.ducking) {
-    setDuckState(false);
-  }
+  if (dy > 38) setDuckState(true);
+  else if (dy < -24 && player.ducking) setDuckState(false);
 });
 ["pointerup", "pointercancel"].forEach((ev) => {
   canvas.addEventListener(ev, () => {
@@ -1555,17 +1595,11 @@ canvas.addEventListener("pointermove", (e) => {
 });
 
 const duckBtn = document.getElementById("duckBtn");
-duckBtn.addEventListener("pointerdown", (e) => {
-  e.stopPropagation();
-  setDuckState(true);
-});
+duckBtn.addEventListener("pointerdown", (e) => { e.stopPropagation(); setDuckState(true); });
 ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => {
-  duckBtn.addEventListener(ev, () => {
-    setDuckState(false);
-  });
+  duckBtn.addEventListener(ev, () => setDuckState(false));
 });
 
-// Karakter seçimi
 document.querySelectorAll("#charSelector .char-card").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#charSelector .char-card").forEach((b) => b.classList.remove("selected"));
@@ -1574,11 +1608,9 @@ document.querySelectorAll("#charSelector .char-card").forEach((btn) => {
   });
 });
 
-// Galeriden özel yüz fotoğrafı yükleme (tamamen tarayıcı içi, sunucuya gitmez)
 const faceUploadInput = document.getElementById("faceUploadInput");
 const faceUploadLabel = document.getElementById("faceUploadLabel");
 const clearFaceBtn = document.getElementById("clearFaceBtn");
-
 faceUploadInput.addEventListener("change", (e) => {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
@@ -1594,7 +1626,6 @@ faceUploadInput.addEventListener("change", (e) => {
   };
   reader.readAsDataURL(file);
 });
-
 clearFaceBtn.addEventListener("click", () => {
   customFaceImg = null;
   faceUploadInput.value = "";
@@ -1602,7 +1633,6 @@ clearFaceBtn.addEventListener("click", () => {
   clearFaceBtn.classList.add("hidden");
 });
 
-// Başla butonu (kırmızı perdeyi açar)
 document.getElementById("startBtn").addEventListener("click", () => {
   ensureAudio();
   document.getElementById("startOverlay").classList.add("hidden");
@@ -1628,7 +1658,6 @@ document.getElementById("nextLevelBtn").addEventListener("click", () => {
   }
 });
 
-// Tekrar Oyna -> En başa (perde + karakter seçim) dön
 document.getElementById("replayBtn").addEventListener("click", () => {
   document.getElementById("finalCvModal").classList.add("hidden");
   document.getElementById("mobileControls").classList.add("hidden");
@@ -1640,13 +1669,11 @@ document.getElementById("replayBtn").addEventListener("click", () => {
 });
 
 document.getElementById("printCvBtn").addEventListener("click", () => window.print());
-
 document.getElementById("soundToggleBtn").addEventListener("click", () => {
   soundEnabled = !soundEnabled;
   document.getElementById("soundIcon").textContent = soundEnabled ? "🔊" : "🔇";
 });
 
-// Başlat
 buildLevel(0);
 requestAnimationFrame(loop);
 </script>
