@@ -246,19 +246,19 @@
 
       <!-- Karakter Seçimi -->
       <div class="mb-5 text-left">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-[#8a6a4a] mb-2 text-center">Karakter Seçimi</div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-[#8a6a4a] mb-2 text-center">Kostümünü Seç!</div>
         <div class="grid grid-cols-3 gap-2" id="charSelector">
           <button type="button" data-char="0" class="char-card selected rounded-lg p-2.5 flex flex-col items-center gap-1 cursor-pointer">
             <span class="w-8 h-8 rounded-full bg-[#b5553b] border border-[#632e1e] flex items-center justify-center text-base">🧣</span>
-            <span class="text-[11px] font-semibold text-[#3f2c1e]">Klasik Hırka</span>
+            <span class="text-[11px] font-semibold text-[#3f2c1e]">Kırmızı Atkı</span>
           </button>
           <button type="button" data-char="1" class="char-card rounded-lg p-2.5 flex flex-col items-center gap-1 cursor-pointer">
             <span class="w-8 h-8 rounded-full bg-[#4f6d52] border border-[#314734] flex items-center justify-center text-base">🌿</span>
-            <span class="text-[11px] font-semibold text-[#3f2c1e]">Adaçayı Önlük</span>
+            <span class="text-[11px] font-semibold text-[#3f2c1e]">Yeşil Önlük</span>
           </button>
           <button type="button" data-char="2" class="char-card rounded-lg p-2.5 flex flex-col items-center gap-1 cursor-pointer">
             <span class="w-8 h-8 rounded-full bg-[#365169] border border-[#233749] flex items-center justify-center text-base">📘</span>
-            <span class="text-[11px] font-semibold text-[#3f2c1e]">Lacivert Ceket</span>
+            <span class="text-[11px] font-semibold text-[#3f2c1e]">Mavi Hırkat</span>
           </button>
         </div>
         <!-- Özel Yüz Yükleme -->
@@ -384,7 +384,7 @@ const CV_DATA = [
     shortLabel: "Kişisel Bilgiler",
     icon: "🪪",
     accentColor: "#c85a43",
-    subtitle: "İzmir merkezli, oyunlaştırma ve etkileşimli öğrenme odaklı sınıf öğretmeni adayı.",
+    subtitle: "Dinamik,oyunlaştırma ve etkileşimli öğrenme odaklı sınıf öğretmeni.",
     items: [
       { label: "Ad Soyad", value: "Hatice Nur Develi" },
       { label: "Konum", value: "İzmir, Türkiye" },
@@ -398,7 +398,7 @@ const CV_DATA = [
     shortLabel: "Eğitim Bilgileri",
     icon: "🎓",
     accentColor: "#5b7a5e",
-    subtitle: "Lisans eğitimim ve yatay geçiş sürecim.",
+    subtitle: "Lisans eğitim geçmişim",
     items: [
       { label: "Ege Üniversitesi (2026 - 2030)", value: "İzmir, Türkiye — Lisans, Sınıf Öğretmenliği (Temel Eğitim Bölümü)" },
       { label: "Pamukkale Üniversitesi (2024 - 2026)", value: "Denizli — Yönetim Bilişim Sistemleri (2 Yıl Lisans, Yatay Geçiş Nedeniyle Tamamlanmadı). Veri düzenleme, temel programlama ve süreç analizi dersleri alındı." }
@@ -410,26 +410,29 @@ const CV_DATA = [
     shortLabel: "Stajlar ve Projeler",
     icon: "💡",
     accentColor: "#c98b2e",
-    subtitle: "Okul deneyimleri, özel ders çalışmaları ve geliştirdiğim eğitsel web oyunları.",
+    subtitle: "Deneyimlerim.",
     items: [
       { label: "Stajyer Sınıf Öğretmeni (Ekim 2029 – Haziran 2030)", value: "Dokuzeylül İlkokulu, İzmir — 1-4. sınıf haftalık ders planları, aktif ders anlatımı, oyunlaştırılmış etkinlikler ve süreç odaklı değerlendirme." },
-      { label: "Saha Deneyimi / Okul Gözlemi (Ekim 2027 – Ocak 2028)", value: "Dr. Cavit Özyeğin İlkokulu, İzmir — Sınıf içi dinamiklerin, öğretmen-öğrenci iletişiminin ve okul kültürünün yapılandırılmış gözlemi." },
+      { label: "Alan Deneyimi (Ekim 2027 – Ocak 2028)", value: "Dr. Cavit Özyeğin İlkokulu, İzmir — Sınıf içi dinamiklerin, öğretmen-öğrenci iletişiminin ve okul kültürünün yapılandırılmış gözlemi." },
       { label: "Özel Ders Eğitmeni (2026 – Devam Ediyor)", value: "İlkokul düzeyi birebir ders takibi, okuma-yazma ve matematik becerilerini destekleyici programlar." },
       { label: "Web Tabanlı Eğitsel Oyunlar", value: "İlkokul öğrencilerinin temel okuma-yazma akıcılığını ve dört işlem becerilerini destekleyen tarayıcı tabanlı etkileşimli web oyunları." }
     ]
   },
   {
     id: 4,
-    doorTitle: "4. Sınıf: Kalan Detaylar",
-    shortLabel: "Kalan Detaylar",
+    doorTitle: "4. Sınıf: Beceriler ve Kalan Detaylar",
+    shortLabel: "Beceriler ve Kalan Detaylar",
     icon: "🔑",
     accentColor: "#7a5338",
-    subtitle: "Gönüllülükler, sertifikalar, yabancı dil ve ilgi alanlarım.",
+    subtitle: "Gönüllülükler, sertifikalar, becerilerim, yabancı dil ve ilgi alanlarım.",
     items: [
+      { label: "Becerilerim", value: "Pedagojik & Sınıf İçi: Sınıf yönetimi, oyunlaştırılmış öğretim, atölye yürütme ve görsel/işitsel/dijital materyal tasarımı.}
+      { value: "İletişim ve Yönetim: Veli ve öğrenciyle yapıcı iletişim; empati, aktif dinleme ve ekip içi uyum" }
       { label: "TEGV Eğitim Gönüllüsü (Ekim 2025 – Devam)", value: "İzmir & Denizli — Tasarım Beceri ve Düşler Atölyesi gönüllü eğitmenliği." },
       { label: "Yeşilay (Şubat – Haziran 2026)", value: "Denizli — Yönetim Kurulu Üyesi ve Gönüllü; sağlıklı yaşam ve bağımlılıkla mücadele etkinlikleri." },
       { label: "Sertifikalar", value: "Temel Afet ve Acil Durum Farkındalığı | AFAD (Aralık 2027) • Çocukta Temel İhtiyaçlar Kurs Programı | İZBB Meslek Fabrikası (Mayıs 2027)" },
       { label: "Yabancı Dil & İlgi Alanları", value: "İngilizce B1+ • Enstrüman Çalma (Bağlama, 2021 – Devam Ediyor)" }
+      
     ]
   }
 ];
