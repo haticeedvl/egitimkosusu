@@ -366,7 +366,8 @@
 
 <script>
 const ASSETS_CONFIG = {
-  background: "adsıztasarım.jpg", // Klasördeki arkaplan görseli
+  backgroundWeb: "arkaplanweb.jpeg",
+   backgroundMobile: "arkaplanmobil.jpeg", // Klasördeki arkaplan görseli
   cvPdf: "cvoyunbilgi.pdf",       // Yazdır butonunun açacağı/indireceği PDF dosyası
   shelf: "kitaplik_platform.png",
   hangingObstacle: "sarkan_kitaplik.png",
@@ -646,7 +647,8 @@ function updateHud() {
 }
 
 function drawBackground() {
-  const bg = loadedImages.background;
+  const isPortrait = height > width;
+   const bg = isPortrait ? loadedImages.backgroundMobile : loadedImages.backgroundWeb;
 
   // Sıcak krem-bej defter sayfası radyal gradyanı (kenarlarda ve mobilde boşluklarda görünür)
   const bgGrad = ctx.createRadialGradient(
