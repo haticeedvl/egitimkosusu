@@ -349,10 +349,10 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <!-- cvoyunbilgi.pdf dosyasını açan/indiren buton -->
+          <!-- cvoyunbilgi.pdf dosyasını yazdırma ekranında açan buton -->
           <button id="printCvBtn" type="button"
             class="bg-[#fbf7ef]/10 hover:bg-[#fbf7ef]/20 border border-[#d8b87a]/50 text-[#fbf7ef] text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition">
-            PDF İndir / Yazdır
+            PDF Yazdır
           </button>
           <button id="replayBtn" type="button"
             class="bg-[#d8b87a] hover:bg-[#c7a565] text-[#2b211a] text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg transition">
@@ -367,7 +367,7 @@
 <script>
 const ASSETS_CONFIG = {
   backgroundWeb: "arkaplanweb.jpeg",
-   backgroundMobile: "arkaplanmobil.jpeg", // Klasördeki arkaplan görseli
+  backgroundMobile: "arkaplanmobil.jpeg", // Klasördeki arkaplan görseli
   cvPdf: "cvoyunbilgi.pdf",       // Yazdır butonunun açacağı/indireceği PDF dosyası
   shelf: "kitaplik_platform.png",
   hangingObstacle: "sarkan_kitaplik.png",
@@ -426,13 +426,12 @@ const CV_DATA = [
     accentColor: "#7a5338",
     subtitle: "Gönüllülükler, sertifikalar, becerilerim, yabancı dil ve ilgi alanlarım.",
     items: [
-      { label: "Becerilerim", value: "Pedagojik & Sınıf İçi: Sınıf yönetimi, oyunlaştırılmış öğretim, atölye yürütme ve görsel/işitsel/dijital materyal tasarımı.}
-      { value: "İletişim ve Yönetim: Veli ve öğrenciyle yapıcı iletişim; empati, aktif dinleme ve ekip içi uyum" }
+      { label: "Becerilerim", value: "Pedagojik & Sınıf İçi: Sınıf yönetimi, oyunlaştırılmış öğretim, atölye yürütme ve görsel/işitsel/dijital materyal tasarımı." },
+      { label: "İletişim ve Yönetim", value: "Veli ve öğrenciyle yapıcı iletişim; empati, aktif dinleme ve ekip içi uyum." },
       { label: "TEGV Eğitim Gönüllüsü (Ekim 2025 – Devam)", value: "İzmir & Denizli — Tasarım Beceri ve Düşler Atölyesi gönüllü eğitmenliği." },
       { label: "Yeşilay (Şubat – Haziran 2026)", value: "Denizli — Yönetim Kurulu Üyesi ve Gönüllü; sağlıklı yaşam ve bağımlılıkla mücadele etkinlikleri." },
       { label: "Sertifikalar", value: "Temel Afet ve Acil Durum Farkındalığı | AFAD (Aralık 2027) • Çocukta Temel İhtiyaçlar Kurs Programı | İZBB Meslek Fabrikası (Mayıs 2027)" },
       { label: "Yabancı Dil & İlgi Alanları", value: "İngilizce B1+ • Enstrüman Çalma (Bağlama, 2021 – Devam Ediyor)" }
-      
     ]
   }
 ];
@@ -651,7 +650,7 @@ function updateHud() {
 
 function drawBackground() {
   const isPortrait = height > width;
-   const bg = isPortrait ? loadedImages.backgroundMobile : loadedImages.backgroundWeb;
+  const bg = isPortrait ? loadedImages.backgroundMobile : loadedImages.backgroundWeb;
 
   // Sıcak krem-bej defter sayfası radyal gradyanı (kenarlarda ve mobilde boşluklarda görünür)
   const bgGrad = ctx.createRadialGradient(
@@ -1017,14 +1016,14 @@ function drawTeacherCharacter() {
 
   if (isBlockedOnObstacle && !player.ducking) {
     const idleLoop = Math.sin(performance.now() * 0.011);
-    const swayX = idleLoop * 2.5;
-    const bobY = Math.abs(Math.sin(performance.now() * 0.011)) * 2.2;
+    const swayX = idleLoop * 2;
+    const bobY = Math.abs(Math.sin(performance.now() * 0.011)) * 2;
     ctx.translate(swayX, bobY);
   }
 
   if (!player.grounded) {
     ctx.translate(cx, py + ph / 2);
-    ctx.rotate(Math.max(-0.18, Math.min(0.18, player.vy * 0.00022)));
+    ctx.rotate(Math.max(-0.14, Math.min(0.14, player.vy * 0.00018)));
     ctx.translate(-cx, -(py + ph / 2));
   }
 
@@ -1043,115 +1042,216 @@ function drawTeacherCharacter() {
     return;
   }
 
-  ctx.fillStyle = "rgba(43, 33, 26, 0.25)";
+  // Zemin gölgesi
+  ctx.fillStyle = "rgba(43, 33, 26, 0.22)";
   ctx.beginPath();
-  ctx.ellipse(cx, Math.min(floorY + 2, py + ph + 2), player.ducking ? 26 : 18, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, Math.min(floorY + 2, py + ph + 2), player.ducking ? 24 : 15, 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (player.ducking) {
-    const slideBob = Math.sin(performance.now() * 0.02) * 1.5;
-    ctx.translate(cx, py + ph - 4 + slideBob);
-
-    ctx.strokeStyle = theme.pants;
-    ctx.lineWidth = 7;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-6, -8);
-    ctx.lineTo(22, -2);
-    ctx.moveTo(-10, -4);
-    ctx.lineTo(14, 0);
-    ctx.stroke();
-
-    ctx.save();
-    ctx.rotate(-0.85);
-    ctx.fillStyle = theme.top;
-    ctx.strokeStyle = theme.topDark;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(-14, -34, 28, 28, 8);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = theme.scarf;
-    ctx.beginPath();
-    ctx.roundRect(-13, -36, 26, 7, 4);
-    ctx.fill();
-
-    const headR = 13, headY = -47;
+  const drawFaceOrHead = (hx, hy, radius) => {
     if (customFaceImg && customFaceImg.complete && customFaceImg.naturalWidth > 0) {
-      const faceR = 16;
+      const faceR = radius + 2.5;
       ctx.save();
-      ctx.beginPath(); ctx.arc(0, headY - 1, faceR, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+      ctx.beginPath();
+      ctx.arc(hx, hy - 1, faceR, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
       const imgSize = Math.min(customFaceImg.naturalWidth, customFaceImg.naturalHeight);
       ctx.drawImage(
         customFaceImg,
         (customFaceImg.naturalWidth - imgSize) / 2,
         (customFaceImg.naturalHeight - imgSize) / 2,
         imgSize, imgSize,
-        -faceR, (headY - 1) - faceR, faceR * 2, faceR * 2
+        hx - faceR, (hy - 1) - faceR, faceR * 2, faceR * 2
       );
       ctx.restore();
-      ctx.strokeStyle = theme.topDark; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, headY - 1, faceR, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = theme.topDark;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(hx, hy - 1, faceR, 0, Math.PI * 2);
+      ctx.stroke();
     } else {
-      ctx.fillStyle = "#f2cfb1"; ctx.strokeStyle = "#b08463"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(0, headY, headR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Hafif uzun ve zarif yüz hattı
+      ctx.fillStyle = "#f2cfb1";
+      ctx.strokeStyle = "#9c7050";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(hx, hy, radius * 0.88, radius * 1.02, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Daha keskin ve modern saç kesimi
       ctx.fillStyle = theme.hair;
-      ctx.beginPath(); ctx.arc(-1, headY - 3, headR, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(hx - radius * 0.9, hy - radius * 0.15);
+      ctx.quadraticCurveTo(hx - radius * 0.95, hy - radius * 1.25, hx + 1, hy - radius * 1.15);
+      ctx.quadraticCurveTo(hx + radius * 1.0, hy - radius * 1.1, hx + radius * 0.88, hy - radius * 0.25);
+      ctx.quadraticCurveTo(hx + radius * 0.2, hy - radius * 0.55, hx - radius * 0.9, hy - radius * 0.15);
+      ctx.fill();
+
+      // Göz ve hafif gülümseme
       ctx.fillStyle = "#2b211a";
-      ctx.beginPath(); ctx.arc(6, headY - 1, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(hx + 4.5, hy - 1, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#7a4e36";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(hx + 3.5, hy + 3.5, 3, 0.1 * Math.PI, 0.7 * Math.PI);
+      ctx.stroke();
     }
+  };
 
+  if (player.ducking) {
+    const slideBob = Math.sin(performance.now() * 0.02) * 1.2;
+    ctx.translate(cx, py + ph - 3 + slideBob);
+
+    // Kayma duruşunda ince bacaklar ve ayakkabılar
+    ctx.strokeStyle = theme.pants;
+    ctx.lineWidth = 5.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-6, -10);
+    ctx.lineTo(18, -3);
+    ctx.moveTo(-11, -5);
+    ctx.lineTo(10, -1);
+    ctx.stroke();
+
+    ctx.fillStyle = "#2b211a";
+    ctx.fillRect(16, -6, 9, 4.5);
+    ctx.fillRect(8, -4, 9, 4.5);
+
+    ctx.save();
+    ctx.rotate(-0.78);
+
+    // Daha dikdörtgen/şekilli ceket-gövde
+    ctx.fillStyle = theme.top;
+    ctx.strokeStyle = theme.topDark;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-11, -35);
+    ctx.lineTo(11, -35);
+    ctx.lineTo(9, -6);
+    ctx.lineTo(-10, -6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Şık yaka / atkı detayı
+    ctx.fillStyle = theme.scarf;
+    ctx.fillRect(-10, -37, 20, 6);
+    ctx.fillRect(4, -33, 5, 13);
+
+    // Askılı kitap / evrak çantası
     ctx.fillStyle = theme.bag;
-    ctx.fillRect(9, -26, 9, 12);
-    ctx.restore();
+    ctx.strokeStyle = "#2b211a";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(7, -24, 10, 12, 2);
+    ctx.fill();
+    ctx.stroke();
 
+    drawFaceOrHead(0, -47, 11.5);
+    ctx.restore();
     ctx.restore();
     return;
   }
 
-  const swing = player.grounded ? Math.sin(runCycle * 10) * 9 : 6;
+  // Koşu / Zıplama animasyonu (daha zarif, omuzlu ve şık oranlar)
+  const stride = player.grounded ? Math.sin(runCycle * 10) * 10 : 7;
+  const armSwing = player.grounded ? -stride * 0.85 : -5;
+  const hipY = py + ph - 22;
+  const torsoH = 29;
+  const torsoY = hipY - torsoH;
 
-  ctx.strokeStyle = theme.pants; ctx.lineWidth = 7; ctx.lineCap = "round";
+  // Arka kol
+  ctx.strokeStyle = theme.topDark;
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.moveTo(cx - 5, py + ph - 18); ctx.lineTo(cx - 5 + swing, py + ph - 3);
-  ctx.moveTo(cx + 5, py + ph - 18); ctx.lineTo(cx + 5 - swing, py + ph - 3);
+  ctx.moveTo(cx + 2, torsoY + 6);
+  ctx.lineTo(cx + 2 - armSwing * 0.7, torsoY + 19);
   ctx.stroke();
 
-  const torsoH = 28;
-  const torsoY = py + ph - 18 - torsoH;
-  ctx.fillStyle = theme.top; ctx.strokeStyle = theme.topDark; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(cx - 14, torsoY, 28, torsoH + 4, 8); ctx.fill(); ctx.stroke();
+  // Arka ve ön bacak (kumaş pantolon çizgisi)
+  ctx.strokeStyle = theme.pants;
+  ctx.lineWidth = 5.5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx - 3.5, hipY);
+  ctx.lineTo(cx - 3.5 + stride, py + ph - 4);
+  ctx.moveTo(cx + 3.5, hipY);
+  ctx.lineTo(cx + 3.5 - stride, py + ph - 4);
+  ctx.stroke();
 
+  // Ayakkabılar
+  ctx.fillStyle = "#2b211a";
+  ctx.beginPath();
+  ctx.roundRect(cx - 6 + stride, py + ph - 6, 10, 5, 2);
+  ctx.roundRect(cx + 1 - stride, py + ph - 6, 10, 5, 2);
+  ctx.fill();
+
+  // Omuzlu, bele doğru hafif daralan modern ceket / önlük gövdesi
+  ctx.fillStyle = theme.top;
+  ctx.strokeStyle = theme.topDark;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(cx - 12, torsoY);
+  ctx.lineTo(cx + 12, torsoY);
+  ctx.lineTo(cx + 9.5, hipY + 3);
+  ctx.lineTo(cx - 9.5, hipY + 3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Orta düğme / fermuar çizgisi
+  ctx.strokeStyle = "rgba(255, 248, 230, 0.45)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(cx + 2, torsoY + 6);
+  ctx.lineTo(cx + 2, hipY + 2);
+  ctx.stroke();
+
+  // Şık atkı & sarkan uç
   ctx.fillStyle = theme.scarf;
-  ctx.beginPath(); ctx.roundRect(cx - 13, torsoY - 2, 26, 7, 4); ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(cx - 11, torsoY - 2, 22, 6, 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(cx - 8, torsoY + 3, 5, 11, 1.5);
+  ctx.fill();
 
-  const headR = 13, headY = torsoY - headR + 2;
-  if (customFaceImg && customFaceImg.complete && customFaceImg.naturalWidth > 0) {
-    const faceR = 16;
-    ctx.save();
-    ctx.beginPath(); ctx.arc(cx, headY - 1, faceR, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
-    const imgSize = Math.min(customFaceImg.naturalWidth, customFaceImg.naturalHeight);
-    ctx.drawImage(
-      customFaceImg,
-      (customFaceImg.naturalWidth - imgSize) / 2,
-      (customFaceImg.naturalHeight - imgSize) / 2,
-      imgSize, imgSize,
-      cx - faceR, (headY - 1) - faceR, faceR * 2, faceR * 2
-    );
-    ctx.restore();
-    ctx.strokeStyle = theme.topDark; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, headY - 1, faceR, 0, Math.PI * 2); ctx.stroke();
-  } else {
-    ctx.fillStyle = "#f2cfb1"; ctx.strokeStyle = "#b08463"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(cx, headY, headR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = theme.hair;
-    ctx.beginPath(); ctx.arc(cx - 1, headY - 3, headR, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
-    ctx.fillStyle = "#2b211a";
-    ctx.beginPath(); ctx.arc(cx + 6, headY - 1, 2, 0, Math.PI * 2); ctx.fill();
-  }
+  // Boyun
+  ctx.fillStyle = "#e6bfa0";
+  ctx.fillRect(cx - 2.5, torsoY - 7, 5, 7);
+
+  // Kafa (özel yüz yüklendiyse onu kullanır)
+  drawFaceOrHead(cx, torsoY - 17, 11.5);
+
+  // Ön kol ve el
+  ctx.strokeStyle = theme.topDark;
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx - 2, torsoY + 6);
+  ctx.lineTo(cx - 2 + armSwing, torsoY + 19);
+  ctx.stroke();
+  ctx.fillStyle = "#f2cfb1";
+  ctx.beginPath();
+  ctx.arc(cx - 2 + armSwing, torsoY + 20, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Yan çanta (küçük deri evrak çantası)
   ctx.fillStyle = theme.bag;
-  ctx.fillRect(cx + 9, torsoY + 8, 9, 12);
+  ctx.strokeStyle = "#2b211a";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(cx + 7, torsoY + 12, 10, 12, 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#e2b254";
+  ctx.fillRect(cx + 11, torsoY + 16, 2, 2.5);
+
   ctx.restore();
 }
 
@@ -1741,16 +1841,19 @@ document.getElementById("replayBtn").addEventListener("click", () => {
   buildLevel(0);
 });
 
-// cvoyunbilgi.pdf dosyasını açma / indirme
+// cvoyunbilgi.pdf dosyasını indirmek yerine yazdırma ekranında aç
 document.getElementById("printCvBtn").addEventListener("click", () => {
-  const link = document.createElement("a");
-  link.href = ASSETS_CONFIG.cvPdf;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.download = ASSETS_CONFIG.cvPdf;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  const printWin = window.open(ASSETS_CONFIG.cvPdf, "_blank");
+  if (printWin) {
+    printWin.addEventListener("load", () => {
+      try {
+        printWin.focus();
+        printWin.print();
+      } catch (e) {
+        // Tarayıcı PDF görüntüleyicisi doğrudan yazdırma çağrısını kısıtlarsa dosya yeni sekmede açık kalır
+      }
+    });
+  }
 });
 
 document.getElementById("soundToggleBtn").addEventListener("click", () => {
